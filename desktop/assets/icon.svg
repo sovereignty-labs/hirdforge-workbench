@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Hirdforge Workbench">
+  <!-- Forge-at-Night: ground #0E1417, surface #141D20, line #273A3B,
+       cool phosphor #31E0A3 / #5BEFBE. Mirrored by scripts/generate-icons.js. -->
+  <rect x="16" y="16" width="480" height="480" rx="104" ry="104" fill="#141D20" stroke="#273A3B" stroke-width="8"/>
+  <polygon points="256,96 416,256 256,416 96,256" fill="#31E0A3"/>
+  <polygon points="256,176 336,256 256,336 176,256" fill="#0E1417"/>
+  <polygon points="256,216 296,256 256,296 216,256" fill="#5BEFBE"/>
+</svg>

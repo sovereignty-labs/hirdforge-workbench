@@ -1,0 +1,216 @@
+/* UI Polish Wave 3A (Part 1): shared composer shell geometry.
+ *
+ * Scoped to .composer-shell* so adopting composers keep their own class
+ * hooks (.composer, .chat-composer, ...) for chrome; this file only
+ * guarantees the shared contract: one box, one radius, a 2-line textarea
+ * floor, an aligned voice slot, and a phone layout.
+ *
+ * Hygiene rules this file lives by:
+ * - ZERO hardcoded hex/rgb/hsl colors: var(--...) and color-mix() only.
+ * - NEVER [data-theme=...] selectors here: Vite bundles component CSS
+ *   before theme.css, and theme-scoped rules in this order break
+ *   frontend-tests/conformance.js.
+ * - The phone textarea floor stays 16px (iOS Safari auto-zoom guard),
+ *   declared last so it wins over .composer-shell-compact.
+ */
+
+.composer-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  transition: border-color 140ms var(--ease);
+}
+
+.composer-shell:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+/* The selectors row: the words along the top of the prompt. */
+.composer-shell-selectors {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.composer-shell-selectors-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  min-width: 0;
+}
+
+/* Phone-only collapsible toggle: hidden on desktop, a plain text row on
+ * phones so the keyboard gets maximum transcript room. */
+.composer-shell-selectors-group {
+  min-width: 0;
+}
+
+.composer-shell-selectors-toggle {
+  display: none;
+}
+
+.composer-shell-selectors-group[open] .composer-shell-selectors-toggle {
+  color: var(--text-2);
+}
+
+/* Banners above the field: queued prompts, attachment chips, status. */
+.composer-shell-banner {
+  min-width: 0;
+}
+
+/* The anchored layer: the input well plus any overlay (slash menu). */
+.composer-shell-input {
+  position: relative;
+  min-width: 0;
+}
+
+/* The textarea: 2-line floor, transparent inside the shared box. */
+.composer-shell .composer-shell-input textarea {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px 6px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  overflow-y: auto;
+  outline: none;
+}
+
+.composer-shell .composer-shell-input textarea::placeholder {
+  color: var(--text-3);
+}
+
+/* Compact variant: tight Stage tiles. Smaller floor, tighter bar. The
+ * 16px phone floor below still wins, so iOS never auto-zooms. */
+.composer-shell-compact .composer-shell-input textarea {
+  min-height: 40px;
+  padding: 7px 10px 4px;
+  font-size: 13px;
+}
+
+.composer-shell-compact.composer-shell {
+  border-radius: var(--r-md);
+}
+
+/* The action bar: leading actions, voice, hint, actions — one row,
+ * aligned, ellipsizing the hint instead of wrapping. */
+.composer-shell-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 8px;
+  min-width: 0;
+}
+
+.composer-shell-hint {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.composer-shell-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* Phones: hint hides, the bar keeps leading actions + inline voice + actions
+ * on one row when idle (wrapping cleanly if running/active buttons expand),
+ * selectors toggle lives inline in the bar, and the textarea floor tightens —
+ * while keeping 16px so iOS never auto-zooms. */
+@media (max-width: 760px) {
+  .composer-shell-hint {
+    display: none;
+  }
+
+  .composer-shell-selectors {
+    padding: 4px 8px 0;
+  }
+
+  .composer-shell-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 2px 6px;
+  }
+
+  /* M1 (peer review, PR #155) ordering kept, minus the full-width voice
+   * row: leading 1, actions 2 pushed right — and the .vc slot sits
+   * INLINE next to the attach button (pre-alpha phone declutter: the old
+   * `order: 3; flex: 1 0 100%` burned a whole 44px row on phones). */
+  .composer-shell-bar > .icon-btn,
+  .composer-shell-bar > .btn {
+    order: 1;
+    flex: none;
+  }
+
+  .composer-shell-bar > .composer-shell-actions {
+    order: 2;
+    margin-left: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .composer-shell-bar > .vc {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Non-compact VoiceControls (Tomte Talk/Stage) keeps its full-width 2nd row. */
+  .composer-shell-bar:has(> .vc:not(.vc-compact)) {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px 10px;
+  }
+
+  .composer-shell-bar > .vc:not(.vc-compact) {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  /* Inline options toggle inside .composer-shell-bar: zero extra vertical
+   * row when collapsed and full >=40px touch target on coarse pointers. */
+  .composer-shell-selectors-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--text-3);
+  }
+
+  .composer-shell-selectors-toggle:hover,
+  .composer-shell-selectors-toggle.active {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  /* Tighter phone textarea: 36px floor / 120px cap with snug padding. */
+  .composer-shell .composer-shell-input textarea {
+    min-height: 36px;
+    max-height: 120px;
+    padding: 6px 10px;
+  }
+
+  /* 16px floor on phone textareas prevents iOS Safari auto-zoom. */
+  .composer-shell .composer-shell-input textarea {
+    font-size: 16px;
+  }
+}

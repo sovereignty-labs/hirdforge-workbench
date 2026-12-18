@@ -1,0 +1,789 @@
+/* Tomte mood animations — Lane 1 of the Tomte upgrade swarm.
+   Dedicated sheet imported from Tomte.tsx so the character's motion lives
+   with the component that renders it.
+
+   Rules:
+   - Keyframes are prefixed `tm-` and never collide with theme.css.
+   - The body palette never carries state here; only opacity/transform motion.
+   - Every animated SVG element sets an explicit `transform-box: fill-box`
+     and a `transform-origin` (in px, which for SVG children is measured in
+     user units from the element's fill-box top-left) so transforms never
+     drift off-anchor across Chromium/Firefox/Safari.
+   - Only motion is wrapped in `prefers-reduced-motion: no-preference`; a
+     `reduce` block below hard-disables everything, defensively.
+   - `animation-fill-mode: backwards` on one-shot animations keeps the first
+     frame stable before the delay elapses. */
+
+/* --- Shared transform anchors --------------------------------------------- */
+
+.tomte .tm-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%; /* feet planted, body leans/bobs from the base */
+}
+
+.tomte .tm-halo {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* The ambient scene halo only ever breathes opacity; keep its anchor explicit. */
+.tomte .tm-halo-ambient {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.tomte .tm-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%; /* flame flickers upward from its base */
+}
+
+.tomte .tm-spark {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.tomte .tm-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.tomte .tm-zz {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+}
+
+.tomte .tm-sweat {
+  transform-box: fill-box;
+  transform-origin: 50% 0%; /* the drop hangs from its tip */
+}
+
+.tomte .tm-letter,
+.tomte .tm-chip {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* --- working: lively, Muse-style ------------------------------------------ */
+
+/* Gentle rhythmic work bob with a hint of sway, from the feet. */
+.tomte .tm-body.b-working {
+  animation: tm-work-bob 3.4s ease-in-out infinite;
+}
+
+/* Warm lantern halo: slow, soft pulse. */
+.tomte .tm-halo.g-working {
+  animation: tm-halo-pulse 2.6s ease-in-out infinite;
+}
+
+/* Flame flicker inside the lantern glass. */
+.tomte .tm-flame.g-working {
+  animation: tm-flame-flicker 1.15s ease-in-out infinite;
+}
+
+/* Twinkling sparks rising past the lantern; staggered per dot. */
+.tomte .tm-sparks .tm-spark {
+  animation: tm-spark-rise 2.1s ease-out infinite;
+}
+
+.tomte .tm-sparks .tm-spark:nth-child(2) {
+  animation-delay: 0.7s;
+  animation-duration: 2.4s;
+}
+
+.tomte .tm-sparks .tm-spark:nth-child(3) {
+  animation-delay: 1.3s;
+  animation-duration: 1.9s;
+}
+
+/* Subtle attentive glance — a small lateral shift, eyes stay on the lantern. */
+.tomte .tm-eyes.eyes-working {
+  animation: tm-eye-glance 5.2s ease-in-out infinite;
+}
+
+/* --- asleep: slow, calm ---------------------------------------------------- */
+
+.tomte .tm-body.b-asleep {
+  animation: tm-breathe 4.8s ease-in-out infinite;
+}
+
+.tomte .tm-zz .tm-zz-letter {
+  animation: tm-zz-drift 4.2s ease-in-out infinite;
+}
+
+.tomte .tm-zz .tm-zz-letter:nth-child(2) {
+  animation-delay: 1.4s;
+}
+
+/* --- done: brief settle, then a warm residual glow ------------------------- */
+
+.tomte .tm-body.b-done {
+  animation: tm-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.tomte .tm-halo.g-done {
+  animation: tm-halo-settle 2.8s ease-in-out 1 both;
+}
+
+.tomte .tm-chip {
+  animation: tm-chip-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+/* --- needs: amber attention pulse + letter nudge --------------------------- */
+
+.tomte .tm-body.b-needs {
+  animation: tm-attention-sway 3.2s ease-in-out infinite;
+}
+
+.tomte .tm-halo.g-needs {
+  animation: tm-halo-pulse 2.2s ease-in-out infinite;
+}
+
+.tomte .tm-letter {
+  animation: tm-letter-nudge 3.2s ease-in-out infinite;
+}
+
+/* --- unwell: dim flicker + sweat drop --------------------------------------- */
+
+/* A slow, heavy breath — the body sags slightly, never bobs. */
+.tomte .tm-body.b-unwell {
+  animation: tm-unwell-breath 5.4s ease-in-out infinite;
+}
+
+.tomte .tm-halo.g-unwell {
+  animation: tm-halo-dim 3.6s ease-in-out infinite;
+}
+
+.tomte .tm-flame.g-unwell {
+  animation: tm-flicker 2.4s steps(1) infinite;
+}
+
+.tomte .tm-sweat {
+  animation: tm-sweat-drop 3.4s ease-in infinite;
+}
+
+/* --- keyframes -------------------------------------------------------------- */
+
+@keyframes tm-work-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-2.5px) rotate(-0.7deg);
+  }
+  65% {
+    transform: translateY(-1px) rotate(0.7deg);
+  }
+}
+
+@keyframes tm-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes tm-halo-settle {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+}
+
+@keyframes tm-halo-dim {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes tm-flame-flicker {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scaleY(1);
+  }
+  35% {
+    opacity: 1;
+    transform: scaleY(1.12);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scaleY(0.94);
+  }
+}
+
+@keyframes tm-spark-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-11px) scale(1);
+  }
+}
+
+@keyframes tm-eye-glance {
+  0%,
+  38%,
+  100% {
+    transform: translateX(0);
+  }
+  46%,
+  58% {
+    transform: translateX(2px);
+  }
+  66%,
+  74% {
+    transform: translateX(-1.5px);
+  }
+}
+
+@keyframes tm-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.015, 0.985);
+  }
+}
+
+@keyframes tm-zz-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.85);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5px, -9px) scale(1.1);
+  }
+}
+
+@keyframes tm-settle {
+  0% {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+  55% {
+    transform: translateY(0.8px) rotate(0.4deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes tm-chip-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tm-attention-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-1.2deg);
+  }
+}
+
+@keyframes tm-letter-nudge {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  78% {
+    transform: rotate(-3deg) translateY(-1px);
+  }
+  86% {
+    transform: rotate(2.5deg) translateY(-0.5px);
+  }
+  94% {
+    transform: rotate(-1deg) translateY(0);
+  }
+}
+
+@keyframes tm-unwell-breath {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(1px) scale(1.01, 0.99);
+  }
+}
+
+@keyframes tm-sweat-drop {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  62% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+/* Legacy keyframe name kept for the unwell flicker above (steps timing). */
+@keyframes tm-flicker {
+  0% {
+    opacity: 0.55;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  14% {
+    opacity: 0.6;
+  }
+  40% {
+    opacity: 0.22;
+  }
+  44% {
+    opacity: 0.6;
+  }
+}
+
+/* =============================================================================
+   Sprite lane (Tomte.tsx variant="sprite") — ultra-cute animated WebP
+   sprites wrapped in a halo with floating mood particles. Zero hardcoded
+   colors: everything below rides the locked theme.css variables.
+   ============================================================================= */
+
+.tm-sprite-wrap {
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+/* Soft mood halo behind the sprite; per-mood color from theme tokens. */
+.tm-sprite-halo {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(in srgb, var(--accent) 22%, transparent) 0%,
+    transparent 65%
+  );
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.tm-sprite-mood-working .tm-sprite-halo {
+  opacity: 1;
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+    transparent 65%
+  );
+  animation: tm-halo-pulse 2.6s ease-in-out infinite;
+}
+
+.tm-sprite-mood-done .tm-sprite-halo {
+  opacity: 1;
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(in srgb, var(--good) 24%, transparent) 0%,
+    transparent 65%
+  );
+}
+
+.tm-sprite-mood-needs .tm-sprite-halo {
+  opacity: 1;
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(in srgb, var(--warn) 26%, transparent) 0%,
+    transparent 65%
+  );
+  animation: tm-halo-pulse 2.2s ease-in-out infinite;
+}
+
+.tm-sprite-mood-unwell .tm-sprite-halo {
+  opacity: 1;
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(in srgb, var(--crit) 16%, transparent) 0%,
+    transparent 65%
+  );
+  animation: tm-halo-dim 3.6s ease-in-out infinite;
+}
+
+.tm-sprite-mood-asleep .tm-sprite-halo {
+  opacity: 0.6;
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(in srgb, var(--text-3) 18%, transparent) 0%,
+    transparent 65%
+  );
+}
+
+/* Per-Tomte identity tint: when the wrap carries --tm-id-h (set from the
+   Tomte id), the halo mixes the mood color with the Tomte's hue so each
+   Tomte reads distinctly. The tint is blended against --surface-2 and faded
+   toward transparency so it stays a calm surface wash in BOTH skins without
+   any [data-theme] selector — the surface token flips with the theme, so the
+   halo adapts automatically and never turns muddy against the pale light
+   surface. */
+.tm-sprite-halo[data-tomte-identity] {
+  background: radial-gradient(
+    circle at 50% 60%,
+    color-mix(
+      in srgb,
+      hsl(var(--tm-id-h) 55% 55%) 22%,
+      color-mix(in srgb, var(--surface-2) 85%, transparent)
+    ) 0%,
+    transparent 65%
+  );
+}
+
+.tm-sprite-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 100%;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* --- sprite mood keyframes -------------------------------------------------- */
+
+/* working: lively lantern trot-bob. */
+.tm-sprite-mood-working .tm-sprite-img {
+  animation: tm-sprite-trot 2.6s ease-in-out infinite;
+}
+
+/* asleep: cozy slow breathing squash/stretch. */
+.tm-sprite-mood-asleep .tm-sprite-img {
+  animation: tm-sprite-breathe 4.8s ease-in-out infinite;
+}
+
+/* done: celebratory joyful hop. */
+.tm-sprite-mood-done .tm-sprite-img {
+  animation: tm-sprite-cheer 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* needs: gentle attention tilt/nudge. */
+.tm-sprite-mood-needs .tm-sprite-img {
+  animation: tm-sprite-nudge 3.4s ease-in-out infinite;
+}
+
+/* unwell: sympathetic gentle shiver. */
+.tm-sprite-mood-unwell .tm-sprite-img {
+  animation: tm-sprite-shiver 2.8s ease-in-out infinite;
+}
+
+/* speaking: rhythmic bouncy talk bounce (stacks over mood motion via the
+   wrap element, which gets its own transform channel). */
+.tm-sprite-wrap.tm-sprite-speaking {
+  animation: tm-sprite-speak 0.9s ease-in-out infinite;
+}
+
+/* --- animated 3D WebP lane -----------------------------------------------------
+   When Tomte.tsx swaps in an animated `*-anim.webp` loop (size >= 40 and
+   !prefers-reduced-motion, marked with `.tm-sprite-animated` +
+   `data-tomte-animated="true"`), the native sprite does the acting. Kill the
+   old whole-sprite CSS transforms so nothing double-bounces; the halo glow
+   pulse and the floating particles stay active. */
+.tm-sprite-wrap.tm-sprite-animated .tm-sprite-img,
+.tm-sprite-wrap.tm-sprite-animated.tm-sprite-speaking {
+  animation: none;
+  transform: none;
+}
+
+/* --- floating particles ------------------------------------------------------ */
+
+.tm-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tm-particles-asleep .tm-p-zz {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-2);
+  opacity: 0;
+  animation: tm-p-zz-drift 4.2s ease-in-out infinite;
+}
+
+.tm-particles-asleep .tm-p-zz-1 {
+  font-size: 0.55em;
+}
+
+.tm-particles-asleep .tm-p-zz-2 {
+  font-size: 0.7em;
+  animation-delay: 1.4s;
+}
+
+.tm-particles-asleep .tm-p-zz-3 {
+  font-size: 0.9em;
+  animation-delay: 2.8s;
+}
+
+.tm-particles-working .tm-p-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-2) 85%, transparent);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: 0;
+  animation: tm-p-spark-rise 2.1s ease-out infinite;
+}
+
+.tm-particles-working .tm-p-spark-1 {
+  bottom: 22%;
+  left: 10%;
+}
+
+.tm-particles-working .tm-p-spark-2 {
+  bottom: 14%;
+  left: 18%;
+  animation-delay: 0.9s;
+  animation-duration: 2.5s;
+}
+
+.tm-particles-done .tm-p-sparkle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: color-mix(in srgb, var(--good) 80%, var(--text));
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  opacity: 0;
+  animation: tm-p-sparkle-pop 1.8s ease-in-out infinite;
+}
+
+.tm-particles-done .tm-p-sparkle-1 {
+  top: 4%;
+  left: 16%;
+}
+
+.tm-particles-done .tm-p-sparkle-2 {
+  top: 16%;
+  right: 10%;
+  animation-delay: 0.6s;
+}
+
+.tm-particles-done .tm-p-sparkle-3 {
+  bottom: 8%;
+  right: 22%;
+  animation-delay: 1.2s;
+}
+
+/* --- sprite keyframes -------------------------------------------------------- */
+
+@keyframes tm-sprite-trot {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-3%) rotate(-1deg);
+  }
+  65% {
+    transform: translateY(-1.5%) rotate(1deg);
+  }
+}
+
+@keyframes tm-sprite-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+
+@keyframes tm-sprite-cheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  20% {
+    transform: translateY(-8%) scale(0.98, 1.04);
+  }
+  45% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+  60% {
+    transform: translateY(-3%) scale(0.99, 1.02);
+  }
+  80% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes tm-sprite-nudge {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  70% {
+    transform: rotate(-3.5deg) translateY(-2%);
+  }
+  80% {
+    transform: rotate(3deg) translateY(-1%);
+  }
+  90% {
+    transform: rotate(-1.5deg) translateY(0);
+  }
+}
+
+@keyframes tm-sprite-shiver {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(-1.2%) translateY(0.4%);
+  }
+  25% {
+    transform: translateX(1%) translateY(0.2%);
+  }
+  40% {
+    transform: translateX(-0.8%);
+  }
+  60% {
+    transform: translateX(0.9%) translateY(0.3%);
+  }
+  80% {
+    transform: translateX(-0.6%);
+  }
+}
+
+@keyframes tm-sprite-speak {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-4%) scale(1.02, 0.98);
+  }
+  60% {
+    transform: translateY(-1.5%) scale(0.99, 1.01);
+  }
+}
+
+@keyframes tm-p-zz-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14%, -46%) scale(1.15);
+  }
+}
+
+@keyframes tm-p-spark-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1);
+  }
+}
+
+@keyframes tm-p-sparkle-pop {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1) rotate(20deg);
+  }
+  60% {
+    opacity: 0.6;
+    transform: scale(0.9) rotate(35deg);
+  }
+  85% {
+    opacity: 0;
+    transform: scale(0.5) rotate(50deg);
+  }
+}
+
+/* --- reduced motion ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tomte svg *,
+  .tomte svg,
+  .tm-sprite-wrap,
+  .tm-sprite-halo,
+  .tm-sprite-img,
+  .tm-particles *,
+  .tm-mood-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

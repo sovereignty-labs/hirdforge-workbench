@@ -1,0 +1,529 @@
+/* VoiceControls (Wave 1B declutter): two crisp primary buttons (Dictate,
+   Call) always 1 tap away, a quiet ▾ Voice settings popover for Auto-Speak /
+   Plain-Language Summary / the voice picker, and a single live
+   "Speaking · Stop speaking" pill that exists ONLY while TTS plays.
+   Styling uses ONLY the locked theme.css variables — zero hardcoded hex
+   literals (the conformance gate greps for #hex and must find none). */
+
+.vc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* The segmented bar: one hairline container, 28px tall, segments inside. */
+.vc-bar {
+  display: inline-flex;
+  align-items: stretch;
+  height: 28px;
+  border: 1px solid var(--border, var(--line));
+  border-radius: 7px;
+  background: var(--surface);
+  overflow: visible;
+}
+
+/* Shared segment button: quiet, mono-stroke icon + concise label. */
+.vc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: none;
+  border-right: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.vc-bar .vc-btn:last-child {
+  border-right: none;
+}
+
+.vc-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.vc-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.vc-btn svg {
+  flex: none;
+}
+
+/* Recording: soft crit tint + tiny pulsing live dot (the mic is hot). */
+.vc-btn.vc-recording {
+  color: var(--crit);
+  background: color-mix(in srgb, var(--crit) 10%, transparent);
+}
+
+/* Transcribing: quiet micro-label with the live dot (never a bare "…"). */
+.vc-btn.vc-transcribing {
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+
+.vc-label-live {
+  animation: vc-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes vc-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-label-live {
+    animation: none;
+  }
+}
+
+/* Tiny animated live dot for the active mode. */
+.vc-live-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: vc-dot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes vc-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-live-dot {
+    animation: none;
+  }
+}
+
+/* Hands-free call live: soft accent tint (the forge is listening). */
+.vc-btn.vc-call-live {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* Call-mode mic mute: live mic rides the quiet segment color; muted flips
+   to the warn tint (held/attention family — never crit, crit means fault).
+   Locked semantic tokens only: zero hardcoded hex. */
+.vc-btn.vc-mute.vc-mute-on {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+/* Live TTS pill: ONLY rendered while TTS actively speaks. */
+.vc-btn.vc-speaking {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.vc-speaking-stop-icon {
+  display: none;
+  align-items: center;
+}
+
+.vc-speaking-dot {
+  flex: none;
+  font-size: 9px;
+  line-height: 1;
+  animation: vc-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.vc-speaking-stop {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-speaking-dot {
+    animation: none;
+  }
+}
+
+/* --- Voice settings popover ------------------------------------------------ */
+
+.vc-settings-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  border-right: none;
+}
+
+/* Quiet caret trigger — visibly armed (subtle accent dot) while Auto-Speak
+   is on, so a hidden toggle never hides its state. */
+.vc-btn.vc-settings {
+  padding: 0 8px;
+}
+
+.vc-btn.vc-settings.vc-settings-open {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.vc-btn.vc-settings.vc-settings-armed {
+  color: var(--accent);
+}
+
+.vc-caret {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.vc-active-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.vc-pop {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 10px);
+  background: var(--surface);
+  box-shadow:
+    0 8px 24px color-mix(in srgb, var(--ground) 60%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--line-soft) 60%, transparent);
+}
+
+/* Clamp the popover to the viewport width so it can never push the page
+   wider than the screen (mobile E2E asserts vc-select right <= viewport). */
+.vc-pop {
+  max-width: calc(100vw - 16px);
+}
+
+/* Portaled popover (Kit's Tomte-screen fix): rendered into document.body with
+   `position: fixed` + inline top/left from the placement layout effect, so a
+   clipping dock/pane can never cut it off. High z-index rides above every
+   dock and modal chrome. */
+.vc-pop-portal {
+  position: fixed;
+  /* Hard reset: the base .vc-pop sets right: 0 and bottom: calc(100% + 6px),
+     which would otherwise stay active on the initial (unmeasured,
+     visibility:hidden) frame. With BOTH left:0 (inline) and right:0 (CSS)
+     live, the box stretched to the full viewport width, so the placement
+     measurement computed left = btn.right - vw and clamped to 8px — stranding
+     the popover on the far-left edge. */
+  right: auto;
+  bottom: auto;
+  width: max-content;
+  z-index: 1000;
+}
+
+.vc-pop-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--r-sm, 6px);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.vc-pop-item:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.vc-pop-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Armed toggles inside the popover: soft accent tint + explicit state word. */
+.vc-pop-item.vc-on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.vc-pop-state {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vc-pop-item.vc-on .vc-pop-state {
+  color: var(--accent);
+}
+
+.vc-pop-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 4px;
+  border-top: 1px solid var(--line-soft);
+  margin-top: 2px;
+}
+
+.vc-pop-voice-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+/* Voice picker: matches the segmented bar's hairline + radius. */
+.vc-select {
+  height: 28px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  padding: 0 5px;
+  border-radius: 7px;
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.vc-select:hover {
+  border-color: var(--accent);
+}
+
+.vc-select option,
+.vc-select optgroup {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Offline chip: quiet, never loud, never breaks text input. */
+.vc-chip.vc-offline {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Compact host (the <Composer /> toolbar): tighter padding, icon-first. */
+.vc-compact .vc-btn {
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+/* Narrow phone layout (<= 720px) for full-width non-compact voice bars
+   (e.g. Tomte Talk): the two primary buttons split the row with >= 40px
+   targets; the voice select expands with 16px text so iOS never zooms. */
+@media (max-width: 720px) {
+  .vc:not(.vc-compact) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .vc:not(.vc-compact) .vc-bar {
+    display: flex;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+
+  .vc:not(.vc-compact) .vc-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 42px;
+    padding: 5px 4px;
+    font-size: 10.5px;
+    line-height: 1.15;
+    overflow: hidden;
+  }
+
+  /* The settings trigger stays a compact square — it is not a full segment. */
+  .vc:not(.vc-compact) .vc-btn.vc-settings {
+    flex: 0 0 42px;
+    padding: 0;
+  }
+
+  .vc:not(.vc-compact) .vc-btn .vc-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vc-settings-wrap {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  /* No left:0 override: the base .vc-pop { right: 0 } anchors the popover to
+     the settings trigger, which sits at the bar's right edge, so it always
+     grows inward and never escapes the viewport on narrow screens. */
+
+  .vc-select,
+  .vc-compact .vc-select {
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+    font-size: 16px;
+    padding: 6px 10px;
+  }
+}
+
+/* Phone declutter (<= 760px): compact composer voice cluster rides INLINE in
+   .composer-shell-bar (desktop > 760px is 100% untouched). All 4 states
+   (Idle, Recording, Speaking, Running) stay strictly single-row with compact
+   icons/dots and accessible aria-labels/titles, never wrapping or clipping. */
+@media (max-width: 760px) {
+  .vc.vc-compact {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+
+  .vc.vc-compact .vc-bar {
+    display: inline-flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    gap: 0;
+    overflow: hidden;
+    height: auto;
+  }
+
+  .vc.vc-compact .vc-btn {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: center;
+    gap: 3px;
+    min-height: 36px;
+    min-width: 34px;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 1.1;
+    overflow: hidden;
+  }
+
+  .vc.vc-compact .vc-btn.vc-settings {
+    flex: 0 0 auto;
+    min-width: 28px;
+    padding: 0 4px;
+  }
+
+  /* Keep all verbose multi-word labels hidden on <= 760px so Idle,
+     Recording, Transcribing, Call-live, and Speaking stay single-row;
+     aria-label + title carry the full accessible name. */
+  .vc.vc-compact .vc-btn .vc-label {
+    display: none;
+  }
+
+  .vc.vc-compact .vc-speaking-stop-icon {
+    display: inline-flex;
+  }
+
+  /* Call-mode mobile fit (<= 760px): hide redundant Push-to-Talk (.vc-dictate)
+     and settings trigger (.vc-settings-wrap) during a call so Call + Mute +
+     Stop Speaking never clip inside the compact composer bar (even on 360x800
+     Running + Speaking). Desktop (> 760px) stays 100% unchanged. */
+  .vc.vc-compact.vc-in-call .vc-btn.vc-dictate,
+  .vc.vc-compact.vc-in-call .vc-settings-wrap {
+    display: none;
+  }
+
+  .vc.vc-compact.vc-in-call[data-speaking="false"] .vc-btn.vc-mute,
+  .vc.vc-compact.vc-in-call[data-speaking="true"] .vc-btn.vc-speaking {
+    border-right: none;
+  }
+}
+
+/* Pre-existing coarse-pointer touch floor (phones & tablets). */
+@media (pointer: coarse) {
+  .vc-bar {
+    height: auto;
+  }
+
+  .vc-btn {
+    min-height: 40px;
+  }
+
+  .vc-select {
+    min-height: 40px;
+  }
+}
+
+/* Compact voice coarse-pointer touch floor scoped strictly to phones
+   (<= 760px) so >= 1280px touch laptops/tablets stay 100% untouched. */
+@media (max-width: 760px) and (pointer: coarse) {
+  .vc.vc-compact .vc-bar {
+    height: auto;
+  }
+
+  .vc.vc-compact .vc-btn {
+    min-height: 40px;
+  }
+
+  .vc.vc-compact .vc-btn.vc-dictate,
+  .vc.vc-compact .vc-btn.vc-call,
+  .vc.vc-compact .vc-btn.vc-speaking,
+  .vc.vc-compact .vc-btn.vc-mute,
+  .vc.vc-compact .vc-btn.vc-settings {
+    min-width: 40px;
+  }
+
+  .vc.vc-compact .vc-select {
+    min-height: 40px;
+  }
+}

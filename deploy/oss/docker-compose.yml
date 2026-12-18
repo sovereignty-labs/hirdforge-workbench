@@ -1,0 +1,70 @@
+# Zero-config OSS deployment: one command, one container, one volume.
+#
+#   cd deploy/oss && docker compose up -d
+#
+# The image builds from the repository root (multi-stage: Vite shell ->
+# static Go server with the shell embedded -> runtime with git/chromium).
+# All state (database, thread worktrees, uploaded credentials) lives in the
+# named volume `workbench-data`, mounted at /data. The container runs as a
+# non-root user (uid 1000) and exposes /health for the healthcheck.
+#
+# Security defaults (D11): the container listens on 0.0.0.0:7777 inside the
+# compose network, but the port is published on 127.0.0.1 only — an
+# unencrypted port is never exposed to the LAN by default. On a fresh volume
+# the entrypoint mints, once: a bearer token stored at /data/.workbench-token
+# (mode 0600 — sign in with it) and a local self-signed TLS cert at
+# /data/.tls/cert.pem + key.pem (mode 0600), because bind.go requires both
+# auth and TLS on any non-loopback bind. The browser therefore opens at
+# https://127.0.0.1:7777 with a self-signed-cert warning. For automatic
+# Let's Encrypt HTTPS and LAN/phone access use the Caddy overlay
+# (docker-compose.caddy.yml).
+#
+# Optional: set the variables in .env.example (copy it to .env first).
+
+name: workbench-oss
+
+services:
+  workbench:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: hirdforge-workbench:oss
+    restart: unless-stopped
+    # Non-root: the Dockerfile switches to USER 1000:1000; /data and
+    # /home/app are chowned to 1000 there.
+    user: "1000:1000"
+    environment:
+      HIRDFORGE_WORKBENCH_HOST: "0.0.0.0"
+      HIRDFORGE_WORKBENCH_PORT: "7777"
+      HIRDFORGE_WORKBENCH_DATA_DIR: "/data"
+      # OpenAI-compatible inference endpoint. For an Ollama on the Docker
+      # host, use host.docker.internal (mapped below):
+      # HIRDFORGE_WORKBENCH_INFERENCE_URL: "http://host.docker.internal:11434/v1"
+      # HIRDFORGE_WORKBENCH_MODEL: "qwen3"
+      # Anything else from deploy/oss/.env.example is passed through:
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      # Loopback-only publication by default: the app port is never exposed
+      # to the LAN unencrypted. For LAN/phone access use the Caddy overlay.
+      - "127.0.0.1:7777:7777"
+    volumes:
+      - workbench-data:/data
+    healthcheck:
+      # python3 is installed in the runtime image (the runtime purges curl);
+      # works over HTTP (loopback dev binds) and HTTPS (entrypoint-minted
+      # self-signed cert on non-loopback binds) — /health with a 4s timeout.
+      test: ["CMD", "python3", "-c", "import os,ssl,urllib.request; tls=bool(os.environ.get('HIRDFORGE_WORKBENCH_TLS_CERT') or os.path.isfile(os.path.join(os.environ.get('HIRDFORGE_WORKBENCH_DATA_DIR','/data'),'.tls','cert.pem'))); url=('https' if tls else 'http')+'://127.0.0.1:'+os.environ.get('HIRDFORGE_WORKBENCH_PORT','7777')+'/health'; ctx=ssl._create_unverified_context() if tls else None; urllib.request.urlopen(url, timeout=4, context=ctx)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # Link a host Ollama (installed on the Docker host, not in compose) with
+    #   extra_hosts: ["host.docker.internal:host-gateway"]
+    # then set HIRDFORGE_WORKBENCH_INFERENCE_URL=http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  workbench-data:

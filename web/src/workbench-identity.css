@@ -1,0 +1,570 @@
+/* Phase 2 — Hirdforge Workbench UI Identity, Settings Studio & Preference Modifiers.
+   Conformance invariant: ZERO hex color literals. Every color references the
+   locked token variables declared in theme.css (or color-mix / neutral alpha). */
+
+/* --- Preference-driven root modifiers -------------------------------------- */
+
+:root[data-font-scale="sm"] {
+  font-size: 13.5px;
+}
+
+:root[data-font-scale="lg"] {
+  font-size: 16px;
+}
+
+:root[data-density="compact"] .thread-row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+:root[data-density="compact"] .project-head {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+:root[data-density="compact"] .turn {
+  gap: 8px;
+}
+
+:root[data-density="compact"] .card,
+:root[data-density="compact"] .settings-view .card {
+  padding: 12px 14px;
+  gap: 8px;
+}
+
+:root[data-density="compact"] .setting-row {
+  padding: 6px 0;
+}
+
+:root[data-density="compact"] .composer {
+  padding: 8px 10px;
+}
+
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* --- Distinct Workbench UI identity refinements ----------------------------
+   Focus rings are owned by theme.css (`:focus-visible`, outline-offset 1px);
+   the composer's focus-within ring is owned by theme.css too. Do not
+   redeclare either here — duplicate declarations fight over which wins. */
+
+/* --- Settings Studio two-column shell -------------------------------------- */
+
+.settings-view .settings-inner {
+  max-width: 1080px;
+  padding: 20px 28px 56px;
+  gap: 20px;
+}
+
+.settings-shell {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.settings-nav {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.settings-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.settings-search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-3);
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.settings-search {
+  width: 100%;
+  padding-left: 32px;
+  font-size: 0.86rem;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.settings-tab {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 0.87rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
+}
+
+.settings-tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.settings-tab.active {
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  color: var(--text);
+  font-weight: 600;
+}
+
+.settings-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.settings-section-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-empty {
+  align-items: flex-start;
+}
+
+@media (max-width: 820px) {
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .settings-nav {
+    position: static;
+  }
+
+  .settings-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .settings-tab {
+    width: auto;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .settings-view .settings-inner {
+    max-width: none;
+    padding: calc(14px + env(safe-area-inset-top, 0px))
+      max(14px, env(safe-area-inset-right, 0px))
+      calc(40px + env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  /* Phone stacking: the nav panel spans the full width above the content. */
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .settings-nav {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 6px;
+  }
+
+  .settings-tab {
+    width: auto;
+    min-width: 0;
+    min-height: 40px;
+  }
+
+  .settings-content {
+    min-width: 0;
+  }
+
+  .settings-search {
+    font-size: 16px;
+    min-height: 40px;
+  }
+}
+
+/* --- Settings error disclosure (collapsible <details>) ---------------------- */
+
+.settings-error-details {
+  display: block;
+}
+
+.settings-error-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.settings-error-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-error-details > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.14s var(--ease);
+}
+
+.settings-error-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.settings-error-message {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- Theme Studio Gallery & JSON Import/Export ----------------------------- */
+
+.theme-studio-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.theme-pack-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theme-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.theme-pack-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition: border-color 0.14s var(--ease), transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
+  overflow: hidden;
+}
+
+.theme-pack-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+
+.theme-pack-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.theme-pack-select {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  color: var(--text);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-pack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-pack-name {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.theme-pack-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.theme-pack-author {
+  font-size: 0.78rem;
+}
+
+.theme-pack-desc {
+  font-size: 0.8rem;
+  line-height: 1.38;
+  color: var(--text-2);
+}
+
+.theme-pack-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.theme-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.theme-pack-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 10px 8px;
+}
+
+.theme-pack-delete {
+  font-size: 0.76rem;
+  padding: 3px 8px;
+}
+
+.theme-import-drawer,
+.theme-export-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.theme-import-input,
+.theme-export-code {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* --- Workspace Preferences & Switches -------------------------------------- */
+
+.pref-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.pref-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pref-switch {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.pref-switch.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.pref-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--text-2);
+  transition: transform 0.16s var(--ease), background 0.16s var(--ease);
+}
+
+.pref-switch.on .pref-switch-thumb {
+  transform: translateX(18px);
+  background: var(--accent-ink);
+}
+
+/* --- Keyboard Shortcuts Grid ----------------------------------------------- */
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 18px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.shortcut-desc {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* --- Harness Telemetry Scorecard (Settings > Telemetry) -------------------- */
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.telemetry-stat {
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.telemetry-value {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-label {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--text-3);
+}
+
+.telemetry-models {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.telemetry-models-head,
+.telemetry-models-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 104px 56px 72px;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+.telemetry-models-head {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.telemetry-models-row {
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-models-row:last-child {
+  border-bottom: none;
+}
+
+.telemetry-model-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

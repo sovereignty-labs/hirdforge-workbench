@@ -1,0 +1,18 @@
+# Pre-PR verification hook (PR #161, cmd/workbench-server/prepr_verify.go).
+# Runs from the worktree root before open-pull-request pushes the branch.
+# Steps run under `sh -c` with the server's child environment (tools.ChildEnv,
+# minus HIRDFORGE_WORKBENCH_TLS_*); per-step timeout_sec is clamped to 1..300s.
+# Keep these fast, high-signal, deterministic: no full Playwright suite here.
+steps:
+  - name: gofmt
+    cmd: test -z "$(gofmt -l cmd pkg)"
+    timeout_sec: 60
+  - name: go-vet
+    cmd: CGO_ENABLED=0 go vet ./...
+    timeout_sec: 60
+  - name: web-typecheck
+    cmd: cd web && npx tsc --noEmit
+    timeout_sec: 60
+  - name: web-conformance
+    cmd: node frontend-tests/conformance.js
+    timeout_sec: 120

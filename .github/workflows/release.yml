@@ -1,0 +1,284 @@
+# Release pipeline: GoReleaser v2 (binaries + checksums) + Docker image on
+# ghcr.io. Triggered by v* tags.
+#
+# Required repository secrets:
+# GITHUB_TOKEN is provided automatically and used for the GitHub release.
+# (AUR publishing is disabled for the alpha; see .goreleaser.yaml.)
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # create the GitHub release (GoReleaser)
+  packages: write # push the Docker image to ghcr.io
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  goreleaser:
+    if: github.server_url == 'https://github.com'
+    name: goreleaser
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: GoReleaser config check
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: check
+
+      - name: Run GoReleaser v2
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  windows-smoke:
+    if: github.server_url == 'https://github.com'
+    needs: goreleaser
+    name: windows-smoke
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build web shell (vite)
+        shell: pwsh
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Build workbench-server.exe
+        shell: pwsh
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          $version = "${{ github.ref_name }}" -replace '^v', ''
+          $commit = "${{ github.sha }}"
+          $ldflags = "-s -w -X main.buildCommit=$commit"
+          if ("${{ github.ref }}" -like 'refs/tags/v*' -and $version) {
+            $ldflags = "-s -w -X main.Version=$version -X main.buildCommit=$commit"
+          }
+          go build -trimpath "-ldflags=$ldflags" -o workbench-server.exe ./cmd/workbench-server
+
+      - name: Smoke-run workbench-server.exe -version
+        shell: pwsh
+        run: |
+          $out = ./workbench-server.exe -version
+          Write-Host $out
+          if ("${{ github.ref }}" -like 'refs/tags/v*') {
+            $expected = "${{ github.ref_name }}" -replace '^v', ''
+            if ($out -notlike "*$expected*") {
+              Write-Error "expected -version output to include $expected, got: $out"
+              exit 1
+            }
+          }
+
+      - name: Build Hirdforge Workbench.exe (native Windows GUI launcher)
+        shell: pwsh
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go build -trimpath -ldflags "-s -w -H=windowsgui" -o "Hirdforge Workbench.exe" ./cmd/workbench-launcher
+          if (-not (Test-Path -LiteralPath "Hirdforge Workbench.exe" -PathType Leaf)) {
+            Write-Error "failed to build Hirdforge Workbench.exe"
+            exit 1
+          }
+
+      - name: Install desktop dependencies (Electron)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: npm ci --no-audit --no-fund
+        working-directory: desktop
+
+      - name: Build Windows all-in-one portable bundle (Electron bundled)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          # --version stamps the bundle from the release tag so package.json,
+          # the staged bundle name, and the GitHub Release all agree.
+          $tag = "${{ github.ref_name }}"
+          node desktop/scripts/package-windows.js --out dist --server-bin workbench-server.exe --launcher-bin "Hirdforge Workbench.exe" --bundle-electron --version $tag --no-zip
+
+      - name: Smoke-check the staged bundle contains server + launcher + Electron + icon
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem dist -Directory | Where-Object { $_.Name -like 'hirdforge-workbench-*' } | Select-Object -First 1
+          if (-not $bundle) { Write-Error "no staged bundle directory produced"; exit 1 }
+          $server = Join-Path $bundle.FullName 'workbench-server.exe'
+          $launcher = Join-Path $bundle.FullName 'Hirdforge Workbench.exe'
+          $electron = Join-Path $bundle.FullName 'electron\electron.exe'
+          $ico = Join-Path $bundle.FullName 'assets\icon.ico'
+          if (-not (Test-Path -LiteralPath $server -PathType Leaf)) { Write-Error "staged bundle missing workbench-server.exe: $server"; exit 1 }
+          if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { Write-Error "staged bundle missing native GUI launcher: $launcher"; exit 1 }
+          if (-not (Test-Path -LiteralPath $electron -PathType Leaf)) { Write-Error "staged bundle missing Electron runtime: $electron"; exit 1 }
+          if (-not (Test-Path -LiteralPath $ico -PathType Leaf)) { Write-Error "staged bundle missing assets\icon.ico: $ico"; exit 1 }
+          Write-Host "bundle OK: server + launcher + electron + icon.ico present in $($bundle.FullName)"
+
+      - name: Brand staged electron.exe PE metadata (icon + version strings)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem dist -Directory | Where-Object { $_.Name -like 'hirdforge-workbench-*' } | Select-Object -First 1
+          if (-not $bundle) { Write-Error "no staged bundle directory produced"; exit 1 }
+          $electron = Join-Path $bundle.FullName 'electron\electron.exe'
+          $ico = Join-Path $bundle.FullName 'assets\icon.ico'
+          $rceditDir = Join-Path $env:RUNNER_TEMP 'rcedit-tool'
+          New-Item -ItemType Directory -Force -Path $rceditDir | Out-Null
+          npm --prefix $rceditDir install --no-save --no-audit --no-fund rcedit@4.0.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $rceditExe = Join-Path $rceditDir 'node_modules\rcedit\bin\rcedit-x64.exe'
+          if (-not (Test-Path -LiteralPath $rceditExe -PathType Leaf)) {
+            Write-Error "rcedit-x64.exe not found at $rceditExe"
+            exit 1
+          }
+          & $rceditExe $electron `
+            --set-icon $ico `
+            --set-version-string ProductName "Hirdforge Workbench" `
+            --set-version-string FileDescription "Hirdforge Workbench" `
+            --set-version-string CompanyName "Sovereignty Labs" `
+            --set-version-string InternalName "Hirdforge Workbench" `
+            --set-version-string OriginalFilename "Hirdforge Workbench.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $vi = (Get-Item -LiteralPath $electron).VersionInfo
+          if ($vi.ProductName -ne 'Hirdforge Workbench' -or $vi.FileDescription -ne 'Hirdforge Workbench' -or $vi.CompanyName -ne 'Sovereignty Labs') {
+            Write-Error "electron.exe PE metadata mismatch: ProductName=$($vi.ProductName) FileDescription=$($vi.FileDescription) CompanyName=$($vi.CompanyName)"
+            exit 1
+          }
+          Write-Host "electron.exe PE branding OK: ProductName=$($vi.ProductName), CompanyName=$($vi.CompanyName)"
+
+      - name: Build Windows .msi installer (WiX v5, per-user)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.*
+          $wixVer = ((wix --version).Trim() -split '\+')[0]
+          wix extension add -g "WixToolset.UI.wixext/$wixVer"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = Get-ChildItem dist -Directory | Where-Object { $_.Name -like 'hirdforge-workbench-*' } | Select-Object -First 1
+          if (-not $bundle) { Write-Error "no staged bundle directory produced"; exit 1 }
+          # MSI Version must be numeric: v0.1.0-alpha -> 0.1.0
+          $tag = "${{ github.ref_name }}" -replace '^v', ''
+          $msiVer = ($tag -split '-')[0]
+          wix build desktop/packaging/windows/hirdforge-workbench.wxs `
+            -ext WixToolset.UI.wixext `
+            -d Version=$msiVer `
+            -d SourceDir="$($bundle.FullName)" `
+            -o "dist/Hirdforge-Workbench-${{ github.ref_name }}-x64.msi"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Smoke-check: WiX v5 must embed cabinets inside the .msi (0 external cab*.cab files, > 50 MB).
+          $externalCabs = @(Get-ChildItem -Path 'dist', '.' -Filter 'cab*.cab' -File -ErrorAction SilentlyContinue)
+          if ($externalCabs.Count -gt 0) {
+            Write-Error "unexpected external CAB files emitted alongside MSI: $($externalCabs.FullName -join ', ')"
+            exit 1
+          }
+          $msiPath = "dist/Hirdforge-Workbench-${{ github.ref_name }}-x64.msi"
+          $msi = Get-Item -LiteralPath $msiPath -ErrorAction Stop
+          if (-not ($msi.Length -gt 50MB)) {
+            Write-Error "built MSI is unexpectedly small ($($msi.Length) bytes; expected > 50MB self-contained payload): $($msi.FullName)"
+            exit 1
+          }
+          Write-Host ("MSI OK: {0} ({1:N1} MB, 0 external .cab files)" -f $msi.FullName, ($msi.Length / 1MB))
+
+      - name: Attach .msi, portable bundle, and checksums to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $msi = Get-ChildItem dist\*.msi | Select-Object -First 1
+          if (-not $msi) { Write-Error "no .msi produced"; exit 1 }
+          $bundle = Get-ChildItem dist -Directory | Where-Object { $_.Name -like 'hirdforge-workbench-*' } | Select-Object -First 1
+          if (-not $bundle) { Write-Error "no staged bundle directory produced"; exit 1 }
+          $zipPath = Join-Path 'dist' ($bundle.Name + '.zip')
+          Compress-Archive -LiteralPath $bundle.FullName -DestinationPath $zipPath -Force
+          Get-FileHash -Algorithm SHA256 $msi.FullName, $zipPath |
+            ForEach-Object { '{0}  {1}' -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } |
+            Set-Content -Encoding ascii dist\checksums-windows-desktop.txt
+          gh release upload "${{ github.ref_name }}" "$($msi.FullName)" "$zipPath" "dist\checksums-windows-desktop.txt" --clobber
+
+  docker:
+    if: github.server_url == 'https://github.com'
+    name: docker (linux/amd64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Derive image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/sovereignty-labs/hirdforge-workbench
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Compute patch date
+        id: date
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # linux/amd64 only for the alpha: linux/arm64 awaits multi-arch CLI
+          # binaries in the Dockerfile (the pinned agent CLIs are amd64-only).
+          # Apple Silicon / ARM64 users: use the native binary (install.sh) or
+          # `docker pull --platform linux/amd64`. See docs/SELF_HOSTING.md.
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SECURITY_PATCH_DATE=${{ steps.date.outputs.date }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,25 @@
+# Frontend test harness (Task 2.1, D18) — Node/Playwright confined here,
+# nothing here ships in the built Go binary.
+/frontend-tests/node_modules/
+node_modules/
+/frontend-tests/test-results/
+/frontend-tests/playwright-report/
+/frontend-tests/.cache/
+
+# Build artifacts (v2 server binary)
+/workbench-server
+# Local rollback copies of that binary (workbench-server.prev-HHMM).
+/workbench-server.prev*
+
+# Web shell (Phase 2, Task 2.4) — deps local-only; dist/ is committed (go:embed, Task 2.0/2.4)
+/web/node_modules/
+
+# Desktop shell (Phase 7, Task 7.1) — Electron confined here; nothing ships
+# in the Go binary.
+/desktop/node_modules/
+
+# Agent worktrees (local only).
+/.claude/
+/workbench-opsd
+/cmd/*/workbench-server
+/cmd/*/workbench-opsd

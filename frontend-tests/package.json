@@ -1,0 +1,12 @@
+{
+  "name": "hirdforge-workbench-frontend-tests",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Executable frontend tests for ui/app.js (Task 2.1, D18). Node/Playwright are confined to this directory as a test-harness dependency; nothing here ships in the built Go binary.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

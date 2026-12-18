@@ -1,0 +1,1338 @@
+/* Mode 4: Tomte Autonomous Loop Agents UI.
+   CONFORMANCE INVARIANT: ZERO hardcoded hex color literals in this file.
+   Every color uses locked theme.css variables and color-mix().
+   - Cool phosphor (--accent, --good) = machine acting / done / evidence
+   - Warm ember (--warn) = operator attention (needs_you, holds, questions, stop)
+   - Red (--crit) = unwell / fault / destructive */
+
+/* --- Left Rail Roster (TomteSidebar) -------------------------------------- */
+
+.tomte-rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  flex: 1;
+}
+
+.tomte-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 4px;
+}
+
+.tomte-new-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 7px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.tomte-new-btn:hover:not(:disabled) {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--line));
+}
+
+.tomte-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tomte-roster-empty {
+  padding: 10px 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.tomte-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px 0 10px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.tomte-row:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.tomte-row.selected {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.tomte-row.paused {
+  opacity: 0.72;
+}
+
+.tomte-row.staged {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.tomte-row.needs-you::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--warn);
+}
+
+.tomte-row-avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tomte-stage-slot {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.tomte-stage-add {
+  flex: none;
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+
+.tomte-row:hover .tomte-stage-add,
+.tomte-row:focus-within .tomte-stage-add {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .tomte-stage-add {
+    opacity: 1;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.tomte-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.tomte-dot[data-tomte-dot="asleep"] {
+  background: var(--accent);
+  opacity: 0.42;
+}
+
+.tomte-dot[data-tomte-dot="working"] {
+  background: var(--good);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.tomte-dot[data-tomte-dot="done"] {
+  background: var(--good);
+}
+
+.tomte-dot[data-tomte-dot="needs_you"] {
+  background: var(--warn);
+}
+
+.tomte-dot[data-tomte-dot="unwell"] {
+  background: var(--crit);
+}
+
+.tomte-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.tomte-row-name {
+  flex: none;
+  max-width: 55%;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tomte-row.selected .tomte-row-name {
+  font-weight: 600;
+}
+
+.tomte-row-role {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tomte-hold-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Main Workspace Shell ------------------------------------------------- */
+
+.tomte-workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 24px 32px;
+  gap: 16px;
+}
+
+.tomte-workspace-inner {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Full-height docked Talk layout (Projects & Chat parity): the inspector
+   pane itself takes the viewport height so the Talk transcript + bottom-
+   docked composer fill the screen instead of floating mid-page with blank
+   space below. Other tabs keep their natural scroll. */
+.tomte-workspace:has([data-tomte-panel="talk"]) {
+  overflow: hidden;
+}
+
+.tomte-workspace:has([data-tomte-panel="talk"]) .tomte-workspace-inner {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tomte-workspace:has([data-tomte-panel="talk"]) .tomte-hero,
+.tomte-workspace:has([data-tomte-panel="talk"]) .tomte-tabs {
+  flex: none;
+}
+
+/* --- Collapsible Details/Controls tray (UX Simplification) ------------------ */
+
+/* The bells and whistles (model switcher, autonomy/loop/schedule chips,
+   project pills, Pause / Escalate / Refresh) tuck into this tray directly
+   under the compact hero. Collapsed by default; the ⚙/Details toggle in the
+   hero expands it 1 click away. Theme variables only — no hex literals. */
+.tomte-details-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-soft);
+  border-top: none;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  background: var(--surface);
+  margin-top: -1px;
+}
+
+.tomte-details-tray .tomte-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tomte-details-tray .tomte-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 0;
+}
+
+/* The compact hero keeps only the primary Run action + the quiet Details
+   toggle (and the mobile menu button) in its action cluster. */
+.tomte-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Tiled mode (Projects autotile parity) -------------------------------- */
+
+/* Full-bleed cockpit: the Stage grid fills <main class="view"> edge-to-edge
+   — no 56rem inspector gutter, no hero card, no tabs. theme.css already
+   zeroes <main> padding/overflow for `.tomte-workspace`; this drops the
+   inspector's own padding/gap and lets the stage view take the whole height. */
+.tomte-workspace.is-tiled {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* Uses [class~="banner"] rather than `.banner` so conformance.js's first-match
+   check on `.banner` stays anchored on theme.css's crit rule. */
+.tomte-workspace.is-tiled > [class~="banner"] {
+  margin: 10px 12px 0;
+  flex: none;
+}
+
+.tomte-stage-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Hero Tomte Card (compact, calm single band) ---------------------------- */
+
+.tomte-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.tomte-hero[data-tomte-mood="working"],
+.tomte-hero[data-tomte-mood="done"] {
+  background:
+    radial-gradient(
+      circle at 50px 50%,
+      color-mix(in srgb, var(--accent) 7%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--surface);
+}
+
+.tomte-hero[data-tomte-mood="needs_you"] {
+  border-color: color-mix(in srgb, var(--warn) 42%, var(--line-soft));
+  background:
+    radial-gradient(
+      circle at 50px 50%,
+      color-mix(in srgb, var(--warn) 8%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--surface);
+}
+
+.tomte-hero[data-tomte-mood="unwell"] {
+  border-color: color-mix(in srgb, var(--crit) 42%, var(--line-soft));
+  background:
+    radial-gradient(
+      circle at 50px 50%,
+      color-mix(in srgb, var(--crit) 8%, transparent) 0%,
+      transparent 55%
+    ),
+    var(--surface);
+}
+
+.tomte-hero-figure {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tomte-hero-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tomte-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tomte-hero-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tomte-hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tomte-hero-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tomte-hero-role {
+  font-size: 12.5px;
+  color: var(--text-2);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tomte-mood-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.tomte-mood-label[data-mood="working"],
+.tomte-mood-label[data-mood="done"] {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.tomte-mood-label[data-mood="needs_you"] {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.tomte-mood-label[data-mood="unwell"] {
+  background: var(--crit-bg);
+  color: var(--crit);
+}
+
+.tomte-mood-label[data-mood="asleep"] {
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+
+.tomte-chip-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.tomte-chip-crit {
+  background: var(--crit-bg);
+  color: var(--crit);
+}
+
+.tomte-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tomte-project-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+/* --- Quick local model roster switcher (Hero meta) ------------------------- */
+
+.tomte-model-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 120ms var(--ease);
+}
+
+.tomte-model-switch:hover {
+  border-color: var(--line);
+}
+
+.tomte-model-switch-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.tomte-model-select {
+  appearance: none;
+  max-width: 180px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.tomte-model-select:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tomte-model-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+.tomte-model-busy {
+  flex: none;
+}
+
+/* --- Sub-Tabs ------------------------------------------------------------- */
+
+.tomte-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 0;
+  overflow-x: auto;
+}
+
+.tomte-tab {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.tomte-tab:hover {
+  color: var(--text);
+}
+
+/* Quiet secondary tabs (Playbooks, Soul & Schedule): pushed to the far right
+   of the strip at lower emphasis — still 1 click away, hooks intact. */
+.tomte-tabs-spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+
+.tomte-tab-quiet {
+  color: var(--text-3);
+}
+
+.tomte-tab-quiet:hover {
+  color: var(--text-2);
+}
+
+.tomte-tab-quiet.active {
+  color: var(--text);
+}
+
+.tomte-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tomte-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.tomte-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* --- Needs You Panel ------------------------------------------------------ */
+
+.tomte-needs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tomte-empty-panel {
+  padding: 28px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* Empty states with a CTA: crisp explainer line above a quiet button. */
+.tomte-empty-panel .tomte-empty-text {
+  margin-bottom: 10px;
+}
+
+.tomte-empty-panel .btn {
+  margin-top: 2px;
+}
+
+/* --- Journal Panel -------------------------------------------------------- */
+
+.tomte-journal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tomte-journal-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.tomte-journal-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.tomte-journal-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tomte-journal-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tomte-journal-head .grow {
+  flex: 1;
+}
+
+.tomte-journal-summary {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.5;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tomte-log-details {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 6px;
+  margin-top: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tomte-log-summary {
+  font-size: 11.5px;
+  color: var(--text-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tomte-log-summary:hover {
+  color: var(--text);
+}
+
+.tomte-log-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Quiet, collapsible secondary line for the repetitive round trigger prompt
+   (demoted below the outcome-first headline). */
+.tomte-log-prompt {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tomte-log-prompt-summary {
+  font-size: 11px;
+  color: var(--text-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tomte-log-prompt-summary:hover {
+  color: var(--text-2);
+}
+
+.tomte-log-prompt-text {
+  margin-top: 4px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* --- Talk-first inline needs banner & round progress chip ---------------- */
+
+.tomte-needs-banner {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 42%, var(--line-soft));
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.tomte-needs-banner:hover {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, var(--surface));
+}
+
+.tomte-round-chip {
+  appearance: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line-soft));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.tomte-round-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+/* --- Talk Panel ----------------------------------------------------------- */
+
+/* Full-height docked Talk layout (Projects & Chat parity): the talk column
+   fills the pane and the composer stays docked at the bottom — no floating
+   62vh card with blank space below on desktop. */
+.tomte-tab-panel[data-tomte-panel="talk"] {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tomte-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  min-height: 360px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.tomte-talk-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Persisted Talk turn: plan + folded tools above the reply, thought fold
+   below. The shared .tool-fold / .plan-list styles carry the visuals. */
+.tomte-talk-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Interrupted / stopped / failed turns with no assistant reply: one calm,
+   honest notice line instead of a silent vanishing act. */
+.tomte-turn-no-reply {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  border: 1px dashed var(--line-soft);
+  border-radius: var(--r-md, 9px);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.4;
+  max-width: 100%;
+}
+
+.tomte-turn-no-reply-text {
+  min-width: 0;
+}
+
+.tomte-turn-retry {
+  flex: none;
+  padding: 2px 10px;
+  font-size: 11px;
+}
+
+/* Wave 3A: the shared box geometry (border, radius, focus ring) and the
+ * textarea box (2-line floor, padding, typography, phone 16px floor) come
+ * from composerShell.css via <ComposerShell>. The dock keeps only its own
+ * separation from the transcript above. */
+.tomte-talk-composer {
+  flex: none;
+  min-width: 0;
+  border-top: 1px solid var(--line-soft);
+  background: var(--ground);
+}
+
+/* The talk textarea keeps only its own scroll ceiling here. */
+.tomte-talk-input {
+  max-height: 160px;
+  /* Wave 3C: no native browser resize grip. */
+  resize: none;
+}
+
+/* --- Create & Soul/Schedule Forms ---------------------------------------- */
+
+.tomte-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.tomte-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tomte-form-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.tomte-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.tomte-preset-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease), background 120ms var(--ease);
+}
+
+.tomte-preset-card:hover {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+.tomte-preset-card.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--ground));
+}
+
+.tomte-preset-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.tomte-preset-desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+.tomte-preset-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.tomte-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.tomte-field-full {
+  grid-column: 1 / -1;
+}
+
+.tomte-project-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--ground);
+}
+
+.tomte-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tomte-check-label.checked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.tomte-autonomy-note {
+  padding: 8px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-sm);
+  background: var(--warn-bg);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tomte-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tomte-schedule-num {
+  width: 96px;
+}
+
+.tomte-weekday-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tomte-times-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tomte-time-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tomte-soul-textarea {
+  min-height: 180px;
+  line-height: 1.5;
+  /* Wave 3C: no native browser resize grip on the Soul & Schedule editor. */
+  resize: none;
+}
+
+.tomte-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.tomte-danger-zone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-crit {
+  background: var(--crit-bg);
+  color: var(--crit);
+  border: 1px solid color-mix(in srgb, var(--crit) 40%, transparent);
+}
+
+.btn-crit:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--crit) 22%, transparent);
+}
+
+.tomte-saved-pill {
+  color: var(--good);
+  background: var(--good-bg);
+}
+
+@media (pointer: coarse) {
+  .tomte-row {
+    height: auto;
+    min-height: 44px;
+  }
+
+  .tomte-tab {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tomte-workspace {
+    padding: calc(10px + env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      calc(20px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+    gap: 10px;
+  }
+
+  .tomte-workspace-inner {
+    gap: 10px;
+  }
+
+  /* Phone hero: compact ~120px header card — small avatar, name/status, and
+     compact actions in a single tight block so the tab strip and Talk composer
+     start above the fold on 390x844. */
+  .tomte-hero {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 10px;
+  }
+
+  .tomte-hero-figure .tm-sprite-wrap,
+  .tomte-hero-figure svg,
+  .tomte-hero-figure img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tomte-hero-body {
+    width: 100%;
+    flex: 1 1 auto;
+    gap: 4px;
+  }
+
+  .tomte-hero-name {
+    font-size: 15px;
+  }
+
+  .tomte-hero-role {
+    display: none;
+  }
+
+  .tomte-hero-meta {
+    gap: 4px;
+    max-height: 22px;
+    overflow: hidden;
+  }
+
+  .tomte-hero-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tomte-hero-actions .btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .tomte-row {
+    height: auto;
+    min-height: 44px;
+  }
+
+  .tomte-tab {
+    min-height: 44px;
+  }
+
+  /* Tab strip: clean horizontal scroll with a subtle right-edge fade so the
+     overflow affordance reads without clipping the active tab. */
+  .tomte-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      black calc(100% - 18px),
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      black calc(100% - 18px),
+      transparent
+    );
+  }
+
+  .tomte-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Full-height docked Talk on phone: the composer stays pinned to the
+     viewport bottom with the transcript filling the space above it. */
+  .tomte-workspace:has([data-tomte-panel="talk"]) {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .tomte-workspace:has([data-tomte-panel="talk"]) .tomte-workspace-inner {
+    gap: 8px;
+  }
+
+  .tomte-workspace:has([data-tomte-panel="talk"]) .tomte-tab-panel {
+    min-height: 0;
+  }
+
+  .tomte-talk {
+    min-height: 210px;
+  }
+
+  /* Wave 3A: the shell owns the phone bar (hint hidden, actions pushed
+   * right, voice full-width, 16px textarea floor). The dock keeps only
+   * its safe-area breathing room and the phone touch target. */
+  .tomte-talk-composer {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .tomte-talk-composer .composer-shell-bar > .composer-shell-actions .btn {
+    min-height: 40px;
+  }
+
+  .tomte-model-select,
+  .tomte-soul-textarea {
+    font-size: 16px;
+  }
+}
+
+/* Wave 3C: reduced motion — the phone tab strip snaps instead of gliding. */
+@media (prefers-reduced-motion: reduce) {
+  .tomte-tabs {
+    scroll-behavior: auto;
+  }
+}
+
+/* Wave 3D: calm inline approval strip in the Talk tab — bounded height so
+ * multiple holds never push the composer off-screen, subtle header row,
+ * and cards reuse the exact HeldCards/QuestionCard markup from Needs You. */
+.tomte-talk-approvals {
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.tomte-talk-approvals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+
+.tomte-talk-approvals-open {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  opacity: 0.7;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tomte-talk-approvals-open:hover {
+  opacity: 1;
+}
+
+.tomte-talk-approvals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Plain-English execution summary above the Create Tomte button (P2 #17). */
+.tomte-exec-summary {
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+}

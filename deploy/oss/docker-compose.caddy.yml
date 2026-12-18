@@ -1,0 +1,40 @@
+# Automatic HTTPS overlay for phone/PWA access (mic + install).
+#
+#   cd deploy/oss
+#   cp .env.example .env          # set WORKBENCH_DOMAIN + ACME_EMAIL
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
+#
+# Caddy obtains and renews Let's Encrypt certificates automatically, so the
+# site is HTTPS from the first request — required for microphone access and
+# PWA install on iOS/Android. Point your DNS A/AAAA record for the domain at
+# this host before the first start (ports 80/437 must be reachable).
+
+name: workbench-oss
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      workbench:
+        condition: service_healthy
+    environment:
+      # The domain + contact email Caddy uses for the ACME account.
+      WORKBENCH_DOMAIN: ${WORKBENCH_DOMAIN:-localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+
+  workbench:
+    # No longer published directly; Caddy terminates TLS on 443 and
+    # reverse-proxies to workbench:7777 on the compose network.
+    ports: !reset []
+
+volumes:
+  caddy-data:
+  caddy-config:

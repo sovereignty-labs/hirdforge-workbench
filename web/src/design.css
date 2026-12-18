@@ -1,0 +1,1049 @@
+/* Mode 3: Design Studio (DESIGN.md palette-locked — CSS variables only) */
+
+/* --- Design Sidebar (inside shared .rail) ---------------------------------- */
+
+.design-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  flex: 1;
+}
+
+.design-rail-tether {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--ground);
+}
+
+.design-rail-tether-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.design-rail-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.design-rail-project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-rail-thread {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-toolbar-thread {
+  font-size: 11.5px;
+  color: var(--text-2);
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-rail-thread-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* QA #12: explicit "Thread:" marker on the bound conversation. */
+.design-rail-thread-label {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* QA #12: subtle bound-thread pill in the mockup toolbar. */
+.design-thread-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.design-thread-pill-label {
+  color: var(--text-3);
+}
+
+/* QA #12: "New design thread" action in the empty state. */
+.design-new-thread-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.design-rail-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-rail-empty-hint {
+  font-size: 11.5px;
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+.design-rail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.design-rail-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.design-rail-action-btn svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.design-rail-action-btn:hover:not(:disabled) {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--line));
+}
+
+.design-rail-action-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.design-rail-url-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ground);
+}
+
+.design-rail-url-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.design-rail-url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 11.5px;
+}
+
+.design-rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.design-rail-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+
+.design-rail-empty {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.design-stack-list,
+.design-live-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.design-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.design-stack:hover {
+  background: var(--surface-2);
+}
+
+.design-stack.active {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+.design-stack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+
+.design-stack-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-stack-latest {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.design-rev-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* QA #14: toolbar version row — only rendered when a stack has >1 version,
+   so the single "v1" badge never appears twice. */
+.design-version-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.design-version-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.design-version-pill.active {
+  background: var(--good-bg);
+  color: var(--good);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.design-rev-pill {
+  padding: 2px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--ground);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.design-rev-pill:hover {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.design-rev-pill.active {
+  background: var(--good-bg);
+  color: var(--good);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.design-live-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.design-live-tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.design-live-tab.active {
+  background: var(--good-bg);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.design-live-tab-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.design-live-tab-title {
+  font-size: 12px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-live-tab-host {
+  font-size: 10.5px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-owner-dot-human {
+  background: var(--warn);
+}
+
+.design-owner-dot-agent {
+  background: var(--good);
+}
+
+/* Horizontal rail adaptation */
+.rail-h .design-sidebar {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: max-content;
+}
+
+.rail-h .design-rail-tether,
+.rail-h .design-rail-section {
+  width: 220px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* --- Design Studio main workspace ------------------------------------------ */
+
+.design-studio {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.design-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+  min-height: 50px;
+}
+
+.design-toolbar-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.design-toolbar-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-rev-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--good-bg);
+  color: var(--good);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.design-toolbar-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.design-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+}
+
+.design-seg-btn {
+  padding: 4px 9px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.design-seg-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.design-seg-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.design-seg-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-pop);
+}
+
+.design-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.design-tool-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.design-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.design-tool-btn.active {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.design-pin-btn.active,
+.design-pin-btn.has-pins {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.design-pin-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.design-compare-select {
+  max-width: 180px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+.design-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--good-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.design-back-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--good-bg) 70%, var(--surface-2));
+}
+
+.design-error-banner {
+  margin: 8px 16px 0;
+  flex: none;
+}
+
+/* --- Stage ------------------------------------------------------------------ */
+
+.design-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.design-stage-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  /* QA #02: never `align-items: center` here — centering an overflowing
+     fixed-width frame (Desktop 1440 inside a ~992px stage) pushes its left
+     edge into unreachable negative scroll space (clipped ~223px at
+     1280×800). The frame centers itself safely via margin-inline: auto,
+     which collapses to 0 when it overflows, so scrollLeft always reaches
+     both the true left edge (0) and the full right edge (frame width). */
+  align-items: flex-start;
+}
+
+.design-frame-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-pop);
+  transition: width 180ms var(--ease);
+  /* QA #02: safe centering. `margin-inline: auto` centers the fixed-width
+     frame when it is narrower than the stage, and contributes zero overflow
+     on the left when it is wider — so `scrollLeft = 0` always shows the
+     frame's true left edge (previously `align-items: center` on the scroll
+     container clipped ~223px off-screen at 1280×800 with Desktop 1440). */
+  margin-inline: auto;
+}
+
+.design-frame-shell-fit {
+  width: 100%;
+}
+
+.design-frame-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.design-frame-head-meta {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.design-iframe-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+}
+
+.design-iframe-wrap.pin-mode-active {
+  outline: 2px solid var(--warn);
+  outline-offset: -2px;
+}
+
+.design-iframe {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.design-frame-loading,
+.design-frame-error {
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.design-frame-error {
+  color: var(--crit);
+  background: var(--crit-bg);
+  border: 1px solid var(--crit);
+  border-radius: var(--r-md);
+}
+
+.design-frame-error-actions {
+  margin-top: 12px;
+}
+
+/* Pin overlay & markers */
+.design-pin-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.design-pin-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--warn);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-pop);
+  transition: transform 120ms var(--ease);
+}
+
+.design-pin-marker:hover,
+.design-pin-marker.active {
+  transform: translate(-50%, -50%) scale(1.14);
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
+}
+
+/* Side-by-side compare */
+.design-compare-grid {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  overflow: auto;
+}
+
+.design-compare-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.design-compare-pane-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-2);
+}
+
+.design-compare-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+
+/* Live Preview wrapper */
+.design-live-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  padding: 12px 16px;
+  overflow: hidden;
+}
+
+.design-live-wrap > .preview-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Empty state card */
+.design-empty-card {
+  margin: auto;
+  width: min(560px, calc(100% - 32px));
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  animation: fade-up 200ms var(--ease);
+}
+
+.design-empty-mark {
+  font-size: 22px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.design-empty-title {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.design-empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+  max-width: 44ch;
+}
+
+.design-starters {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.design-starter-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease), background 120ms var(--ease);
+}
+
+.design-starter-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.design-starter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.design-starter-hint {
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+/* --- Pins tray -------------------------------------------------------------- */
+
+.design-pins-tray {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--warn);
+  background: var(--warn-bg);
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.design-pins-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.design-pins-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--warn);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.design-pins-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.design-pins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.design-pin-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.design-pin-row.active {
+  border-color: var(--warn);
+}
+
+.design-pin-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.design-pin-meta {
+  flex: 0 1 210px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.design-pin-sel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-pin-coords {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.design-pin-note-input {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+/* --- Docked composer -------------------------------------------------------- */
+
+.design-composer-dock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.design-composer-notice {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* Wave 3A: the shared box geometry (border, radius, focus ring) and the
+ * textarea box (2-line floor, padding, typography, phone 16px floor) come
+ * from composerShell.css; the Design composer keeps only its own chrome. */
+
+.design-composer-input {
+  max-height: 140px;
+  /* Wave 3C: no native browser resize grip on the design composer. */
+  resize: none;
+}
+
+/* Wave 3C: phone-width viewport select — one compact control replaces the
+ * horizontal preset button row so long labels never clip mid-word. */
+.design-viewport-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.design-viewport-select {
+  appearance: auto;
+  min-height: 36px;
+  max-width: 150px;
+  padding: 4px 8px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.design-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+@media (max-width: 960px) {
+  .design-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .design-toolbar {
+    padding: calc(8px + env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px)) 8px
+      max(10px, env(safe-area-inset-left, 0px));
+  }
+  .design-stage-scroll {
+    padding: 10px;
+  }
+  .design-pins-tray,
+  .design-composer-dock {
+    padding: 8px max(10px, env(safe-area-inset-right, 0px))
+      calc(8px + env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
+  }
+  /* Wave 3A: composerShell.css owns the phone textarea 16px floor. */
+  .design-pin-row {
+    flex-wrap: wrap;
+  }
+}

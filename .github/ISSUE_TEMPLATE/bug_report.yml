@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a bug so we can fix it.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in the
+        sections below — the more detail, the faster the fix.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+      placeholder: I ran X and got Y, but expected Z.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `workbench-server ...`
+        2. Open ...
+        3. See error
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: Output of `workbench-server --version`, image tag, or commit SHA.
+      placeholder: "v0.2.0 or ghcr.io/sovereignty-labs/hirdforge-workbench:latest"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, architecture, browser (if web UI), Docker version (if containerized).
+      placeholder: |
+        - OS: Debian 12 / macOS 15
+        - Arch: amd64 / arm64
+        - Runtime: bare binary / Docker
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste any relevant log output. Automatically formatted as code.
+      render: shell
+    validations:
+      required: false

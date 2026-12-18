@@ -1,0 +1,15 @@
+{
+  "id": "antigravity",
+  "name": "Antigravity",
+  "driver": "acp",
+  "command": "agy",
+  "args": ["acp", "--disable-telemetry"],
+  "auth_method": "oauth-personal",
+  "license": "Proprietary",
+  "homepage": "https://antigravity.google",
+  "sandbox": {
+    "extra_read": ["~/.gemini", "~/.config/antigravity"],
+    "extra_write": ["~/.gemini"],
+    "extra_ports": [443]
+  }
+}

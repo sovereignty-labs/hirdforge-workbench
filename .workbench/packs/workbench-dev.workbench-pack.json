@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "workbench-dev",
+  "name": "Workbench Self-Hosting & Verification",
+  "version": "1.0.0",
+  "author": "Hirdforge",
+  "description": "Repo-native verification gates, canary dogfooding workflow, cross-model audit loop, and squad routing roles for evolving Hirdforge Workbench from inside Workbench.",
+  "skills": [
+    {
+      "name": "Workbench Full Verification Gate",
+      "command": "/wb-verify",
+      "description": "Run the complete Go, security, CSS conformance, and Playwright verification suite before opening a PR.",
+      "content": "# Workbench Verification Gate\n\nRun all mandatory gates before opening or updating a PR:\n\n1. **Go static analysis & unit/integration suite:**\n   ```bash\n   export PATH=\"$HOME/.local/go/bin:$PATH\"\n   go vet ./...\n   TMPDIR=/run/user/1000 go test -count=1 ./pkg/... ./cmd/workbench-server/...\n   TMPDIR=/run/user/1000 go test -race -count=1 ./pkg/store/... ./cmd/workbench-server -run \"TestServerClose|TestCreateThreadTask|TestApplyThreadTask|TestGetThreadTaskDiff|TestApplyAllThreadTasks|TestGitPanel|TestLaunchSession|TestDeliverQueuedFollowUp|TestShutdown|TestThreadDiff\"\n   ```\n2. **Secret scan:**\n   ```bash\n   gitleaks detect --source . --log-opts=\"origin/main..HEAD\" --no-banner\n   ```\n3. **Web build & locked DESIGN.md conformance:**\n   ```bash\n   npm --prefix web run build\n   node frontend-tests/conformance.js\n   ```\n   `conformance.js` MUST report `conformance: GREEN`.\n4. **Playwright E2E suite:**\n   ```bash\n   npx --prefix frontend-tests playwright test -c frontend-tests/playwright.workbench.config.js\n   ```\n5. **Clean tree check:** verify `git status` has zero leftover symlinks, `frontend-tests/test-results`, or `/tmp/workbench-*` artifacts.\n"
+    },
+    {
+      "name": "Workbench Ephemeral Canary",
+      "command": "/wb-canary",
+      "description": "Launch an isolated per-worktree Workbench server on :7778 to test UI changes and SQLite schema migrations safely.",
+      "content": "# Workbench Ephemeral Canary\n\nNever mutate or restart your active daily-driver Workbench instance while developing.\n\nLaunch an isolated canary from the current feature worktree:\n```bash\n./scripts/dev-workbench.sh --port 7778\n```\n\nTo rehearse a real SQLite schema migration and inspect real threads against a snapshot of `~/.hirdforge-workbench/state.sqlite`:\n```bash\n./scripts/dev-workbench.sh --port 7778 --copy-prod-db\n```\n\nThe canary runs with an isolated `HIRDFORGE_WORKBENCH_DATA_DIR` under `/tmp/wb-canary-*` and cleans up cleanly on Ctrl-C.\n"
+    }
+  ],
+  "loops": [
+    {
+      "id": "workbench-verify-green",
+      "name": "Workbench Verify Until Green",
+      "description": "Run go vet, full Go tests, and locked DESIGN.md CSS conformance until green.",
+      "kind": "verify-until-green",
+      "verify_command": "go vet ./... && TMPDIR=/run/user/1000 go test -count=1 ./pkg/... ./cmd/workbench-server/... && node frontend-tests/conformance.js",
+      "max_iterations": 5,
+      "max_wall_clock_seconds": 900
+    },
+    {
+      "id": "workbench-cross-model-audit",
+      "name": "Workbench Cross-Model Security & Race Audit",
+      "description": "Opus read-only audit checking git config security pins, concurrency/races, schema migrations, and DESIGN.md token discipline.",
+      "kind": "implement-review-fix",
+      "review_harness": "claude-code",
+      "review_model": "claude-opus-5-5",
+      "review_prompt": "Audit the branch diff against origin/main (excluding web/dist) for: (1) P0 security issues — git config injection (filter/merge/gpg/url.insteadOf/http/hooks/include), secret leakage into argv/logs/events, path traversal; (2) P1 concurrency & data-loss bugs — lock ordering (gitPanelMu -> hostMu), gitBusy vs launchSession races, SQLite transaction safety, queue/shutdown fidelity; (3) P2 polish & locked DESIGN.md CSS token discipline. Classify findings as P0 / P1 / P2 with exact file:line citations.",
+      "max_iterations": 3,
+      "max_wall_clock_seconds": 1200
+    }
+  ],
+  "squad_roles": [
+    {
+      "id": "systems-go",
+      "name": "Systems & Go Backend",
+      "role": "systems-backend",
+      "description": "Go server handlers, SQLite migrations, git security hardening, and -race tests.",
+      "harness": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "best_for": ["go", "sqlite", "git-security", "concurrency"],
+      "workspace_strategy": "worktree",
+      "system_prompt": "Follow existing Workbench server conventions: strict file ownership, explicit typed API errors, pinned handoffGitConfig + allowlisted applyGitEnv() for all git calls, and -race test coverage."
+    },
+    {
+      "id": "frontend-e2e",
+      "name": "Frontend React & Playwright E2E",
+      "role": "frontend-e2e",
+      "description": "React/TypeScript UI, locked DESIGN.md CSS tokens, and Playwright workbench specs.",
+      "harness": "antigravity",
+      "model": "gemini-4-hydrogen-high",
+      "best_for": ["react", "typescript", "css-tokens", "playwright"],
+      "workspace_strategy": "worktree",
+      "system_prompt": "Use ONLY locked DESIGN.md CSS tokens (never retired palette hex; reserve --crit strictly for machine faults). Verify npm --prefix web run build, node frontend-tests/conformance.js (GREEN), and Playwright specs."
+    },
+    {
+      "id": "security-auditor",
+      "name": "Cross-Model Security Auditor",
+      "role": "security-auditor",
+      "description": "Read-only adversarial audit of git security, concurrency, and data integrity.",
+      "harness": "claude-code",
+      "model": "claude-opus-5-5",
+      "best_for": ["security-audit", "race-analysis", "code-review"],
+      "workspace_strategy": "worktree",
+      "system_prompt": "Perform a read-only adversarial audit. Reproduce suspected git-config or race vectors when possible, and report concrete P0/P1/P2 findings with file:line citations and exact fixes."
+    }
+  ]
+}

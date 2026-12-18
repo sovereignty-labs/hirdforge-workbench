@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="Hirdforge Workbench (warm)">
+  <!-- Forge-at-Night lantern: ring diamond with a lit core.
+       cool phosphor #31E0A3 / warm ember #FF8B5A. Mirrored by scripts/generate-icons.js. -->
+  <path fill="#FF8B5A" fill-rule="evenodd" d="M11 1 L21 11 L11 21 L1 11 Z M11 6 L16 11 L11 16 L6 11 Z"/>
+  <polygon points="11,8.5 13.5,11 11,13.5 8.5,11" fill="#FF8B5A"/>
+</svg>

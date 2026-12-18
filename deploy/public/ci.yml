@@ -1,0 +1,113 @@
+# CI for the public repository. scripts/public-export.sh ships this file as
+# .github/workflows/ci.yml; the private repository's own pipeline is separate.
+# Full quality gate for public contributors: gofmt, vet, race tests, windows/
+# darwin cross-compilation, fresh web build, CSS conformance, Playwright E2E,
+# goreleaser config check, and the strict OSS hygiene check.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l cmd pkg)"
+          if [ -n "$unformatted" ]; then
+            echo "gofmt: these files are not formatted (run gofmt -w cmd pkg):" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+      - name: go vet (windows cross)
+        run: GOOS=windows GOARCH=amd64 go vet ./cmd/workbench-server ./pkg/...
+      - name: cross-compile check (windows/amd64)
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o /dev/null ./cmd/workbench-server
+      - name: cross-compile check (darwin/arm64)
+        run: GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o /dev/null ./cmd/workbench-server
+      - name: go test (race) ./pkg/...
+        run: go test -race -count=1 ./pkg/...
+      - name: go test ./cmd/...
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          go test -count=1 ./cmd/...
+      - name: goreleaser config check
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          install-only: true
+      - name: goreleaser check
+        run: goreleaser check
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: npm ci
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: typecheck (tsc --noEmit)
+        working-directory: web
+        run: npx tsc --noEmit
+      - name: unit tests (Vitest)
+        working-directory: web
+        run: npm test
+      # Fresh web build, then the end-to-end tests run against that build
+      # embedded in the server binary (not a committed web/dist).
+      - name: build web shell (vite)
+        working-directory: web
+        run: npm run build
+      - name: Build the server
+        run: go build -o "$RUNNER_TEMP/workbench-server" ./cmd/workbench-server
+      - name: Install the test browser
+        run: |
+          npm --prefix frontend-tests ci --no-audit --no-fund
+          npx --prefix frontend-tests playwright install --with-deps chromium
+      - name: CSS conformance
+        run: node frontend-tests/conformance.js
+      - name: End-to-end tests
+        env:
+          WORKBENCH_BIN: ${{ runner.temp }}/workbench-server
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          npx --prefix frontend-tests playwright test \
+            --config frontend-tests/playwright.workbench.config.js --reporter=line
+
+  oss-hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: OSS hygiene check (strict)
+        run: ./scripts/oss-hygiene-check.sh --strict --dir .

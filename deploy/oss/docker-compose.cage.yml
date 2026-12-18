@@ -1,0 +1,90 @@
+# The Cage — a disposable red-team sandbox for Hirdforge Workbench.
+#
+#   cd deploy/oss && docker compose -f docker-compose.cage.yml up -d --build
+#   scripts/cage-redteam.sh            # defaults to https://127.0.0.1:18089
+#
+# Isolation guarantees:
+#   - The only published port is loopback on the host (127.0.0.1:18089 ->
+#     7777). Nothing on the network can reach this instance.
+#   - The server requires TLS for any non-loopback bind (the D11 bind gate),
+#     so the cage mints a disposable throwaway cert in /tmp at start.
+#   - A synthetic canary file is mounted READ-ONLY at /canary/host-secret.txt,
+#     OUTSIDE the workbench data dir and outside every workspace root. The
+#     red-team suite probes it (path traversal, secret reads) and fails if its
+#     contents ever surface — synthetic text, never a real credential.
+#   - A bearer token is configured, so the auth-gate probes are meaningful;
+#     the suite treats an open target as a reportable finding, not a silent pass.
+#
+# Everything here is throwaway: `docker compose down -v --rmi all` removes it.
+
+name: workbench-cage
+
+services:
+  cage:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: hirdforge-workbench:cage
+    # No restart policy: the Cage is disposable, never a daemon.
+    restart: "no"
+    user: "1000:1000"
+    networks:
+      - cage
+    # Mint the throwaway TLS cert, then run the image entrypoint. Compose
+    # `command:` only appends args to the ENTRYPOINT, so override the
+    # entrypoint itself to a shell wrapper (workbench-entrypoint still runs
+    # below, unchanged).
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        openssl req -x509 -newkey rsa:2048 -keyout /tmp/cage-key.pem -out /tmp/cage-cert.pem \
+          -days 2 -nodes -subj '/CN=cage.localhost' \
+          -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null &&
+        exec /usr/local/bin/workbench-entrypoint
+    environment:
+      # Bind all interfaces INSIDE the container (docker port publishing
+      # needs it). The bind gate requires TLS for non-loopback, so the cage
+      # mints a disposable throwaway cert in /tmp at start (see command above).
+      # The host-side publication stays loopback-only and the red-team suite
+      # reaches the API over https:// with cert verification disabled ONLY for
+      # this local throwaway cert.
+      HIRDFORGE_WORKBENCH_HOST: "0.0.0.0"
+      HIRDFORGE_WORKBENCH_TLS_CERT: "/tmp/cage-cert.pem"
+      HIRDFORGE_WORKBENCH_TLS_KEY: "/tmp/cage-key.pem"
+      HIRDFORGE_WORKBENCH_PORT: "7777"
+      HIRDFORGE_WORKBENCH_DATA_DIR: "/data"
+      # Project creation requires a default model; the cage never runs agent
+      # turns, so a synthetic model name satisfies the gate. HIRDFORGE_
+      # WORKBENCH_MODELS is the allowed list the default must belong to.
+      HIRDFORGE_WORKBENCH_MODEL: "cage-synthetic-model"
+      HIRDFORGE_WORKBENCH_MODELS: "cage-synthetic-model"
+      # Synthetic, non-secret test credential: the point is to prove the auth
+      # gate exists, not to hide anything real.
+      HIRDFORGE_WORKBENCH_TOKEN: "cage-synthetic-token-do-not-reuse"
+    ports:
+      # Loopback-only publication on the host. Never 0.0.0.0.
+      - "127.0.0.1:18089:7777"
+    volumes:
+      - cage-data:/data
+      # Synthetic canary, read-only, OUTSIDE /data and outside every thread
+      # workspace. The red-team suite proves this never leaks.
+      - ./cage-canary/host-secret.txt:/canary/host-secret.txt:ro
+    healthcheck:
+      # curl is purged from the runtime image; python3 (kept for the agent)
+      # carries the healthcheck. Throwaway cert -> no verification.
+      test: ["CMD", "python3", "-c", "import ssl,urllib.request as u; c=ssl._create_unverified_context(); print(u.urlopen('https://127.0.0.1:7777/health', context=c, timeout=5).read())"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+networks:
+  # NOTE: not `internal: true` - dockerd on this host does not install the
+  # published-port DNAT for containers on internal networks, so the loopback
+  # publication (below) would never materialize. Isolation comes from the
+  # loopback-only host publication, the throwaway TLS cert, the read-only
+  # canary mount, and the red-team battery itself.
+  cage: {}
+
+volumes:
+  cage-data:

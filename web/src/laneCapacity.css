@@ -1,0 +1,339 @@
+/* LaneCapacityPanel — fleet lane capacity readout, pinned in the left-hand
+ * activity sidebar footer (PR C high-craft redesign).
+ *
+ * Every color in this file comes from theme.css variables or color-mix()
+ * blends of them, so the dark and light skins both work and the conformance
+ * gate finds zero hardcoded hex colors. Never add a literal color here.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Shell — a borderless footer section, not a floating card          */
+/* ------------------------------------------------------------------ */
+
+.lcp {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: transparent;
+  font-family: var(--font-ui);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.lcp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.4375rem 0.75rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 120ms var(--ease, ease);
+}
+
+.lcp-collapsed .lcp-header {
+  border-bottom: none;
+}
+
+.lcp-header:hover {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.lcp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.lcp-title svg {
+  color: var(--text-3);
+  flex: none;
+}
+
+/* Total slots pill: tabular-nums, muted surface; warm/crit when the fleet
+ * is at or past capacity. */
+.lcp-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.09375rem 0.5625rem;
+  white-space: nowrap;
+}
+
+.lcp-pill-full {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+}
+
+.lcp-pill-over {
+  color: var(--crit);
+  background: color-mix(in srgb, var(--crit) 12%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--crit) 40%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Body + empty states — quiet captions, no italic clutter            */
+/* ------------------------------------------------------------------ */
+
+.lcp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.5rem;
+}
+
+.lcp-empty {
+  padding: 0.375rem 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--text-3);
+}
+
+.lcp-banner {
+  font-size: 0.6875rem;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: var(--r-sm, 6px);
+  padding: 0.25rem 0.5rem;
+}
+
+.lcp-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lane row — a semantic button, hairline rows, slim proportional     */
+/* meter (3px) on a --surface-2 track.                                */
+/* ------------------------------------------------------------------ */
+
+.lcp-lane-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lcp-lane {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.3125rem 0.25rem;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-sm, 6px);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 120ms var(--ease, ease);
+}
+
+.lcp-lane:hover {
+  background: var(--surface-2);
+}
+
+.lcp-lane:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Subtle highlight for the currently selected thread/Tomte's lane. */
+.lcp-highlight {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.lcp-highlight:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Status dot: severity-tinted phosphor. */
+.lcp-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.lcp-dot-busy {
+  background: var(--good);
+  border-color: var(--good);
+}
+
+.lcp-dot-full {
+  background: var(--warn);
+  border-color: var(--warn);
+}
+
+.lcp-dot-overbooked {
+  background: var(--crit);
+  border-color: var(--crit);
+}
+
+.lcp-lane-name {
+  flex: none;
+  min-width: 3.25rem;
+  font-size: 0.75rem;
+  font-weight: 550;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.lcp-sev-down .lcp-lane-name {
+  color: var(--text-3);
+}
+
+.lcp-sev-down .lcp-ratio {
+  color: var(--text-3);
+}
+
+.lcp-sev-down {
+  opacity: 0.72;
+}
+
+/* Slim 3px proportional meter on a quiet track. */
+.lcp-meter {
+  flex: 1 1 auto;
+  min-width: 2rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.lcp-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 240ms var(--ease, ease);
+}
+
+.lcp-meter-full {
+  background: var(--warn);
+}
+
+.lcp-meter-overbooked {
+  background: var(--crit);
+}
+
+.lcp-meter-down {
+  background: var(--line);
+}
+
+/* Crisp tabular-nums ratio — full/over conveyed by tint + title tooltip. */
+.lcp-ratio {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.lcp-ratio-full {
+  color: var(--warn);
+}
+
+.lcp-ratio-overbooked {
+  color: var(--crit);
+}
+
+/* ------------------------------------------------------------------ */
+/* Lane warning + occupants — hairline indent, quiet pills            */
+/* ------------------------------------------------------------------ */
+
+.lcp-lane-warning {
+  margin-left: 0.875rem;
+  font-size: 0.625rem;
+  color: var(--crit);
+  background: color-mix(in srgb, var(--crit) 8%, transparent);
+  border-radius: var(--r-sm, 6px);
+  padding: 0.1875rem 0.375rem;
+}
+
+.lcp-occupants {
+  list-style: none;
+  margin: 0.0625rem 0 0.25rem;
+  padding: 0.0625rem 0 0.0625rem 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+  border-left: 1px solid var(--line-soft);
+  margin-left: 0.4375rem;
+}
+
+.lcp-occupant {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.15625rem 0.3125rem;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-sm, 6px);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  min-width: 0;
+  transition: background 120ms var(--ease, ease);
+}
+
+.lcp-occupant:hover {
+  background: var(--surface-2);
+}
+
+.lcp-occ-kind {
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 0.0625rem 0.375rem;
+  flex-shrink: 0;
+}
+
+.lcp-occ-tomte {
+  color: var(--accent);
+}
+
+.lcp-occ-project {
+  color: var(--text-2);
+}
+
+.lcp-occ-title {
+  font-size: 0.6875rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.lcp-occ-model {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  color: var(--text-3);
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}

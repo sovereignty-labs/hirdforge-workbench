@@ -1,0 +1,95 @@
+/* Unified multi-user & OIDC sign-in screen. House semantic tokens ONLY:
+   no hex/rgb/hsl literals, no [data-theme=...] overrides. */
+
+.sign-in-card {
+  gap: 14px;
+  padding: 22px;
+}
+
+.sign-in-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sign-in-title {
+  margin: 0;
+  font-size: var(--fs-19);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.sign-in-subtitle {
+  color: var(--text-2);
+  font-size: var(--fs-12);
+}
+
+.sign-in-sso-btn {
+  width: 100%;
+  text-decoration: none;
+  padding: 9px 14px;
+}
+
+.sign-in-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-3);
+  font-size: var(--fs-11);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sign-in-divider::before,
+.sign-in-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+.sign-in-totp-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.sign-in-submit {
+  width: 100%;
+  padding: 8px 14px;
+}
+
+.sign-in-token-disclosure {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 10px;
+  font-size: var(--fs-12);
+  color: var(--text-3);
+}
+
+.sign-in-token-disclosure summary {
+  cursor: pointer;
+  user-select: none;
+  color: var(--text-3);
+}
+
+.sign-in-token-disclosure summary:hover {
+  color: var(--text-2);
+}
+
+.sign-in-token-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sign-in-2fa-toggle {
+  align-self: flex-start;
+  padding: 0;
+  font-size: var(--fs-11-5);
+}

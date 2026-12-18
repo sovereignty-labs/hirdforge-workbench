@@ -1,0 +1,72 @@
+# GoReleaser v2 config for the Hirdforge Workbench OSS release.
+#
+# Builds one static Go binary (`workbench-server`) with the Vite-built web
+# shell embedded (web/embed.go embeds web/dist, so `npm ci && npm run build`
+# in web/ must run before `goreleaser release`).
+#
+# Local dry run:   goreleaser check && goreleaser release --snapshot --clean
+# Full release:    goreleaser release   (needs GITHUB_TOKEN for the GitHub
+#                  release; see docs/SELF_HOSTING.md and the release runbook)
+
+version: 2
+
+project_name: hirdforge-workbench
+
+before:
+  hooks:
+    - sh -c "cd web && npm ci --no-audit --no-fund && npm run build"
+
+builds:
+  - id: workbench-server
+    main: ./cmd/workbench-server
+    binary: workbench-server
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      # Unified version stamp: main.Version is the release version reported by
+      # /health and -version; main.buildCommit stamps the full commit SHA.
+      - -s -w -X main.buildCommit={{ .FullCommit }} -X main.Version={{ .Version }} -X main.Commit={{ .ShortCommit }}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      # No public Windows ARM64 runner target in the release matrix.
+      - goos: windows
+        goarch: arm64
+
+archives:
+  # One archive per build: tar.gz everywhere, zip on Windows (GoReleaser v2
+  # `formats` + `format_overrides`; the old `binaries:` field was invalid
+  # v2 schema).
+  - id: workbench-server
+    ids:
+      - workbench-server
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+release:
+  github:
+    owner: sovereignty-labs
+    name: hirdforge-workbench
+  draft: false
+  prerelease: auto
+  mode: keep-existing
+
+# AUR publishing for Arch Linux / Omarchy is intentionally DISABLED for the
+# v0.1.0-alpha release: the previous aurs: block was unverified against the
+# GoReleaser v2 schema and would break the primary alpha release. Re-enable
+# once a verified v2 aurs config plus the AUR_KEY / AUR_KEY_PUB SSH secrets
+# are live (see docs/SELF_HOSTING.md and the release runbook).

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hirdforge Workbench — Windows per-user MSI installer (WiX v5).
+
+  Harvests the staged portable bundle directory (Electron shell +
+  workbench-server.exe side-by-side + native GUI launcher) into a per-user
+  install under [LocalAppDataFolder]\Hirdforge\Workbench — zero UAC prompt,
+  clean MajorUpgrade in-place upgrades, branded WixUI_Minimal wizard with
+  Finish + "Launch Hirdforge Workbench" checkbox, Start Menu shortcut with
+  AppUserModelID and brand icon, and clean removal.
+
+  Built by .github/workflows/release.yml (windows-smoke) with:
+    wix build desktop/packaging/windows/hirdforge-workbench.wxs \
+      -ext WixToolset.UI.wixext \
+      -d Version=<numeric, e.g. 0.1.0> \
+      -d SourceDir=<staged bundle directory> \
+      -o dist/Hirdforge-Workbench-<tag>-x64.msi
+-->
+<Wix
+  xmlns="http://wixtoolset.org/schemas/v4/wxs"
+  xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+    Name="Hirdforge Workbench"
+    Manufacturer="Sovereignty Labs"
+    Version="$(var.Version)"
+    UpgradeCode="8F3C2E14-7B9D-4A62-9E51-3D8A7C4B6E20"
+    Scope="perUser"
+    Compressed="yes">
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <MajorUpgrade
+      DowngradeErrorMessage="A newer version of Hirdforge Workbench is already installed." />
+
+    <!-- Brand icon for Apps & Features and the Start Menu shortcut. -->
+    <Icon Id="WorkbenchIcon.ico" SourceFile="$(var.SourceDir)\assets\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="WorkbenchIcon.ico" />
+
+    <!-- Interactive WiX v5 wizard with Apache 2.0 license, Progress, and
+         Finish screen with "Launch Hirdforge Workbench" checked by default. -->
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(sys.SOURCEFILEDIR)license.rtf" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Hirdforge Workbench" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+
+    <CustomAction
+      Id="LaunchApplication"
+      Directory="WORKBENCHFOLDER"
+      ExeCommand="&quot;[WORKBENCHFOLDER]Hirdforge Workbench.exe&quot;"
+      Execute="immediate"
+      Impersonate="yes"
+      Return="asyncNoWait" />
+
+    <UI>
+      <Publish
+        Dialog="ExitDialog"
+        Control="Finish"
+        Event="DoAction"
+        Value="LaunchApplication"
+        Order="1"
+        Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+
+    <!-- Per-user install location: %LOCALAPPDATA%\Hirdforge\Workbench -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="Hirdforge">
+        <Directory Id="WORKBENCHFOLDER" Name="Workbench" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Hirdforge Workbench" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+
+  <!-- Harvest the whole staged portable bundle (app + workbench-server.exe
+       + native GUI launcher) so everything installs cleanly side-by-side. -->
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="WORKBENCHFOLDER">
+      <Files Include="$(var.SourceDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- Start Menu shortcut + clean uninstall of the menu folder. -->
+  <Fragment>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="HirdforgeMenuFolder" Name="Hirdforge Workbench" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="HirdforgeMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut
+          Id="HirdforgeWorkbenchShortcut"
+          Name="Hirdforge Workbench"
+          Description="Launch Hirdforge Workbench"
+          Target="[WORKBENCHFOLDER]Hirdforge Workbench.exe"
+          WorkingDirectory="WORKBENCHFOLDER"
+          Icon="WorkbenchIcon.ico">
+          <ShortcutProperty
+            Key="System.AppUserModel.ID"
+            Value="com.sovereigntylabs.hirdforge-workbench" />
+        </Shortcut>
+        <RemoveFolder Id="RemoveHirdforgeMenuFolder" On="uninstall" />
+        <RegistryKey
+          Root="HKCU"
+          Key="Software\Classes\AppUserModelId\com.sovereigntylabs.hirdforge-workbench">
+          <RegistryValue
+            Name="DisplayName"
+            Type="string"
+            Value="Hirdforge Workbench" />
+          <RegistryValue
+            Name="IconUri"
+            Type="string"
+            Value="[WORKBENCHFOLDER]assets\icon.ico" />
+          <RegistryValue
+            Name="IconBackgroundColor"
+            Type="string"
+            Value="FF141D20" />
+        </RegistryKey>
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\Sovereignty Labs\Hirdforge Workbench"
+          Name="installed"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm {{.Short}} · workbench-opsd</title>
+<link rel="stylesheet" href="/static/ops.css">
+</head>
+<body data-request-id="{{.ID}}" data-state="{{.State}}">
+<main>
+<h1>Elevated host command <span class="short" data-short>{{.Short}}</span></h1>
+<p class="muted">Match this code with the one shown in Workbench. Screens are typo guards, not a guarantee: the confirmation is the control.</p>
+<div class="pill {{if .RunAsRoot}}pill-root{{else}}pill-kit{{end}}" data-run-as="{{.RunAs}}">RUNS AS {{.RunAs}}</div>
+<h2>Command</h2>
+<pre class="command" data-command>{{.Command}}</pre>
+<dl>
+<dt>cwd</dt><dd data-cwd>{{.Cwd}}{{if .CwdDefault}} (default){{end}}</dd>
+<dt>identity</dt><dd data-identity>{{.RunAs}} — uid {{.UID}} · groups {{.Groups}}</dd>
+<dt>timeout</dt><dd data-timeout>{{.TimeoutS}}s</dd>
+<dt>secret env keys</dt><dd data-secret-keys>{{range .SecretKeys}}<span class="chip">{{.}}</span> {{else}}none{{end}}</dd>
+<dt>expires</dt><dd>{{.ExpiresAt}}</dd>
+<dt>digest</dt><dd class="mono">{{.Digest}}</dd>
+{{if .Git}}<dt>git</dt><dd class="mono">{{.Git}}</dd>{{end}}
+<dt>claimed by caller</dt><dd data-claimed>thread {{.Context.ThreadID}} · session {{.Context.SessionID}} · “{{.Context.ThreadTitle}}” <em>(claimed, not verified)</em></dd>
+</dl>
+{{range .Provenance}}<p class="warn" data-provenance>{{.}}</p>{{end}}
+{{if .Awaiting}}
+<div class="actions">
+<button id="approve" type="button">Approve with security key</button>
+<button id="reject" type="button" class="secondary">Reject</button>
+</div>
+{{else}}
+<p class="state" data-final-state>This request is <strong>{{.State}}</strong>.{{if .RejectReason}} Reason: {{.RejectReason}}{{end}}</p>
+{{end}}
+<p id="status" role="status"></p>
+</main>
+<script src="/static/approve.js"></script>
+</body>
+</html>

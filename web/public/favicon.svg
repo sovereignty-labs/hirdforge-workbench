@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder tomte head: tall cap, brim, round nose, beard below. -->
+  <rect width="512" height="512" fill="#0E1417"/>
+  <polygon points="256,72 364,262 148,262" fill="#1F4D44"/>
+  <polygon points="256,90 302,240 210,240" fill="#2C6A5D"/>
+  <rect x="142" y="260" width="228" height="36" rx="12" fill="#173C35"/>
+  <rect x="166" y="296" width="180" height="66" rx="30" fill="#D9BBA8"/>
+  <ellipse cx="256" cy="372" rx="84" ry="62" fill="#E6F1EE"/>
+  <circle cx="256" cy="316" r="32" fill="#C98F78"/>
+</svg>

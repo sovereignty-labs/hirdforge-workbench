@@ -1,0 +1,40 @@
+# Caddyfile for the Workbench OSS compose overlay.
+#
+# Caddy reads environment variables at config-load time, so $WORKBENCH_DOMAIN
+# and $ACME_EMAIL are passed through by docker-compose.caddy.yml.
+#
+# Set WORKBENCH_DOMAIN to your DNS name (e.g. workbench.example.com) in .env.
+# With the default (localhost) Caddy serves plain HTTP with its internal
+# self-signed CA — fine for a LAN test, not for phones.
+
+{
+	# Uncomment to use Let's Encrypt staging while testing (avoids rate limits):
+	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	# ACME account contact email. An empty email is invalid Caddyfile
+	# syntax, so the default is a placeholder: set ACME_EMAIL to a real
+	# address in .env for Let's Encrypt correspondence.
+	email {$ACME_EMAIL:admin@localhost}
+}
+
+{$WORKBENCH_DOMAIN:localhost} {
+	# HSTS: phones will insist on HTTPS for this host afterwards.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# WebSocket upgrades for live thread streaming pass through unchanged.
+	# The Workbench container binds 0.0.0.0 with TLS (the entrypoint mints a
+	# self-signed cert on the /data volume when none is supplied), so the
+	# bridge hop is HTTPS; tls_insecure_skip_verify trusts that local cert
+	# because Caddy terminates the public TLS leg itself.
+	reverse_proxy https://workbench:7777 {
+		transport http {
+			tls_insecure_skip_verify
+		}
+		header_up Host {upstream_hostport}
+	}
+
+	encode zstd gzip
+	log {
+		output stderr
+		format console
+	}
+}

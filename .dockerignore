@@ -1,0 +1,10 @@
+.git
+**/.git
+**/node_modules
+desktop
+frontend-tests
+docs
+web/dist
+workbench-server
+*.sqlite
+**/*_test.go

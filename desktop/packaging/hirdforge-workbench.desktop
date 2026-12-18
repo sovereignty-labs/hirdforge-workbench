@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Hirdforge Workbench
+GenericName=Agent Workbench
+Comment=Operator workbench for AI coding agents: projects, chat, design and Tomte
+Exec=/usr/bin/hirdforge-workbench --ozone-platform-hint=auto %U
+Icon=hirdforge-workbench
+Terminal=false
+Categories=Development;IDE;
+StartupWMClass=workbench-desktop
+StartupNotify=true
+MimeType=x-scheme-handler/hirdforge-workbench;
+Keywords=agent;workbench;hirdforge;tomte;

@@ -1,0 +1,399 @@
+/* UI Polish Wave 3B: the unified top app bar + phone bottom tab bar.
+ *
+ * Hygiene law for this file (conformance.js enforces the built bundle):
+ *   - ZERO hardcoded hex/rgb/hsl colors — only var(--...) tokens and
+ *     color-mix(...) derived from them.
+ *   - ZERO [data-theme=...] selectors (component CSS bundles before
+ *     theme.css; the theme engine restamps tokens on :root instead).
+ */
+
+/* The app frame: top bar over a row of [rail drawer | main column | rail].
+ * The phone tab bar is fixed, so the main column carries the clearance. */
+.app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* --- unified top app bar --------------------------------------------------- */
+
+.app-top-bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  flex: none;
+  /* Phones: clear the Dynamic Island / status bar. */
+  padding: env(safe-area-inset-top, 0px) 10px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-soft);
+  user-select: none;
+  contain: layout style;
+}
+
+.app-top-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.app-top-left {
+  flex: 1;
+}
+
+.app-top-right {
+  flex: none;
+}
+
+.app-top-rail-toggle {
+  color: var(--text-2);
+}
+
+.app-top-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 4px;
+  font-size: var(--fs-13-5);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.app-top-mark {
+  color: var(--accent);
+  font-size: var(--fs-12);
+  line-height: 1;
+}
+
+/* Dark-only glow: the brand mark blooms (media query, no data-theme). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-top-mark {
+    text-shadow: 0 0 14px var(--accent);
+  }
+}
+
+:root[data-theme="dark"] .app-top-mark {
+  text-shadow: 0 0 14px var(--accent);
+}
+
+/* Phone: the lean top bar carries the active mode's title. */
+.app-top-phone-title {
+  font-size: var(--fs-13-5);
+  font-weight: 650;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* --- the mode tabs (desktop top bar) --------------------------------------- */
+
+.app-top-tabs {
+  margin: 0 0 0 6px;
+}
+
+.app-mode-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.app-mode-tab:hover {
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+
+.app-mode-tab.active {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.app-mode-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+}
+
+/* --- the command-bar pill + grouped controls (top bar, right) -------------- */
+
+.app-palette-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--text-3);
+  font-size: var(--fs-11-5);
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.app-palette-pill:hover {
+  border-color: var(--line);
+  color: var(--text-2);
+}
+
+.app-palette-pill-label {
+  white-space: nowrap;
+}
+
+.app-palette-pill-kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-10-5);
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  padding: 1px 5px;
+}
+
+/* The dock popover anchors under the top-bar trigger. */
+.app-top-dock-pop {
+  top: calc(100% + 6px);
+}
+
+/* --- compact user profile dot + popover (only when signed in) -------------- */
+
+.profile-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+}
+
+.profile-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  color: var(--text);
+  font-size: var(--fs-11);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 120ms var(--ease),
+    background 120ms var(--ease);
+}
+
+.profile-dot-btn:hover,
+.profile-dot-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-2));
+}
+
+.profile-menu-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 210px;
+  max-width: min(260px, calc(100vw - 20px));
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop);
+  animation: fade-up 120ms var(--ease);
+}
+
+.profile-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.profile-menu-user {
+  font-size: var(--fs-12-5);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu-chip {
+  flex: none;
+  font-size: var(--fs-10-5);
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-pill);
+  padding: 1px 7px;
+  text-transform: lowercase;
+}
+
+.profile-menu-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--line-soft);
+}
+
+.profile-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.profile-menu-item:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.profile-menu-item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.profile-menu-item-danger:hover:not(:disabled) {
+  color: var(--crit);
+}
+
+/* --- phone bottom tab bar --------------------------------------------------- */
+
+.mobile-bottom-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Above the drawer backdrop (35) and drawer (40) so the tab bar stays
+     tappable while the rail drawer is open; below dialogs (60+). */
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  box-shadow: 0 -6px 18px color-mix(in srgb, var(--ground) 55%, transparent);
+  contain: layout style;
+}
+
+.app-mtab {
+  position: relative;
+  flex: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-10-5);
+  font-weight: 550;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 120ms var(--ease);
+}
+
+.app-mtab.active {
+  color: var(--accent);
+}
+
+.app-mtab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+}
+
+.app-mtab-label {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-mtab .mode-tab-dot {
+  position: absolute;
+  top: 7px;
+  right: calc(50% - 14px);
+}
+
+/* Phone clearance: the fixed bottom tab bar never overlaps the workspace;
+ * the composer sits above the tabs with zero clipping. (The top bar is a
+ * flex sibling in the column, so it needs no clearance.) */
+@media (max-width: 760px) {
+  .app-body {
+    padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* --- keyboard-open slide-out (pre-alpha phone declutter) --------------------
+ * body[data-phone-kbd-open="true"] is stamped by usePhoneKeyboardOpen
+ * (AppTopBar.tsx) only while window.visualViewport shrinks > 140px below
+ * window.innerHeight on a phone — i.e. the soft keyboard is actually up.
+ * The resting state never carries the attribute, so every static layout
+ * assertion and E2E locator sees exactly the layout above. */
+@media (max-width: 760px) {
+  body[data-phone-kbd-open="true"] .mobile-bottom-tabs {
+    transform: translateY(100%);
+    pointer-events: none;
+    transition: transform 160ms var(--ease);
+  }
+
+  body[data-phone-kbd-open="true"] .app-body {
+    padding-bottom: 0;
+  }
+}

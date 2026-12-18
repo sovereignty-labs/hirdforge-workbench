@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enroll security key · workbench-opsd</title>
+<link rel="stylesheet" href="/static/ops.css">
+</head>
+<body>
+<main>
+<h1>Enroll a security key</h1>
+<p class="muted">Use the URL printed by <code>sudo workbench-opsd enroll</code>. The token travels in the URL fragment, never in a request line.</p>
+<div class="actions"><button id="enroll" type="button">Enroll security key</button></div>
+<p id="status" role="status"></p>
+</main>
+<script src="/static/enroll.js"></script>
+</body>
+</html>

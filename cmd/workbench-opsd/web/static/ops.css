@@ -1,0 +1,20 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: Canvas; color: CanvasText; }
+main { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.4rem; }
+.short { font-family: ui-monospace, monospace; padding: 0 .4rem; border: 1px solid currentColor; border-radius: 4px; }
+.muted { opacity: .75; }
+.mono, pre, code { font-family: ui-monospace, monospace; }
+pre.command { padding: .75rem; border: 1px solid currentColor; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.pill { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-weight: 700; text-transform: uppercase; }
+.pill-kit { border: 2px solid #b45309; color: #b45309; }
+.pill-root { background: #b45309; color: #111; }
+.chip { font-family: ui-monospace, monospace; border: 1px solid currentColor; border-radius: 4px; padding: 0 .3rem; }
+.warn { color: #b45309; font-weight: 600; }
+.actions { display: flex; gap: .75rem; margin: 1.25rem 0; }
+button { font: inherit; padding: .6rem 1rem; border-radius: 6px; border: 2px solid currentColor; cursor: pointer; font-weight: 700; }
+button.secondary { font-weight: 400; }
+button:disabled { opacity: .5; cursor: default; }
