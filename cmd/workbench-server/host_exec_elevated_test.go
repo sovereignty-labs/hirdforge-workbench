@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -442,15 +443,32 @@ func TestOpsdStatusEndpoint(t *testing.T) {
 
 // F4: the idle-gated promoter must stay server-only; a root daemon must never
 // auto-install a release asset the agent's token can publish.
+//
+// The promoter scripts are internal fleet scripts excluded from the public
+// export, so the check skips when none are present -- but a partially missing
+// set still fails loudly in the internal repo.
 func TestPromoterNeverReferencesOpsd(t *testing.T) {
+	var missing []string
+	found := 0
 	for _, f := range []string{"workbench-promote.sh", "promote-daily.sh", "test-workbench-promote.sh"} {
 		b, err := os.ReadFile(filepath.Join("..", "..", "scripts", f))
 		if err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				missing = append(missing, f)
+				continue
+			}
 			t.Fatal(err)
 		}
+		found++
 		if strings.Contains(strings.ToLower(string(b)), "opsd") {
 			t.Errorf("scripts/%s references opsd (D57 F4)", f)
 		}
+	}
+	if found == 0 {
+		t.Skip("internal promoter scripts not present in public export")
+	}
+	if len(missing) > 0 {
+		t.Fatalf("missing internal promoter scripts: %v", missing)
 	}
 }
 
