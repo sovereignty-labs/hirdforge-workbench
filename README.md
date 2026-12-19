@@ -11,11 +11,13 @@ watch, steer, and take over in real time. Persistent scheduled agents
 (**Tomtes**) handle recurring chores, and everything — state, secrets, git
 history — lives on hardware you own.
 
-<!-- DEMO_MEDIA_PLACEHOLDER -->
+[![Hirdforge Workbench — tiled parallel coding agent worktrees](https://sovereignty-labs.com/videos/workbench.jpg)](https://sovereignty-labs.com/workbench/)
 
-> Status: alpha, built and used daily by one person, released under Apache-2.0.
-> Expect rough edges — and read [SECURITY.md](SECURITY.md) before exposing it
-> to a network.
+*Watch the [90-second walkthrough and local voice demo](https://sovereignty-labs.com/workbench/) (no login required).*
+
+> Status: alpha — used daily internally at Sovereignty Labs, released under Apache-2.0.
+> You may hit rough edges or bugs we haven't seen yet — please report them, and read
+> [SECURITY.md](SECURITY.md) before exposing it to a network.
 
 ## What you get
 
@@ -94,9 +96,7 @@ Workbench is and stays **free forever**, backed by the repository license:
 - Full data export: your state is one SQLite file plus git worktrees you can
   copy, back up, or walk away with at any time.
 
-See [LICENSE](LICENSE). If Workbench saves you time,
-[GitHub Sponsors](https://github.com/sponsors/sovereignty-labs) keeps a
-maintainer at the keyboard — but nothing is gated behind money.
+See [LICENSE](LICENSE). Nothing is gated behind money.
 
 ## Install
 
@@ -109,6 +109,14 @@ Grab the latest release from
   per-user install, no admin prompt, Start Menu shortcut.
 - **Portable ZIP:** `hirdforge-workbench-X.Y.Z-alpha-windows-amd64.zip` —
   unzip and double-click `Hirdforge Workbench.exe`.
+- **Server-only one-liner:** install just `workbench-server.exe` (no desktop
+  app) from PowerShell 5.1+/7+:
+
+  ```powershell
+  # Version-pinned (drop the VERSION line to track the latest release):
+  $env:VERSION = "v0.1.0-alpha"
+  irm https://raw.githubusercontent.com/sovereignty-labs/hirdforge-workbench/main/scripts/install.ps1 | iex
+  ```
 
 The desktop app spawns a local `workbench-server` automatically and connects
 to your installed `claude`, `codex`, `opencode`, and `agy` CLIs, or to any API
@@ -177,7 +185,7 @@ shasum -a 256 -c checksums-windows-desktop.txt     # Windows .msi / portable .zi
   run the new installer over the old one, same `UpgradeCode`.
 - **Back up before upgrading.** Workbench state is one SQLite file. Stop the
   server (or use SQLite's backup tooling) and copy it — e.g.
-  `sqlite3 workbench.db ".backup backup-$(date +%F).db"` — plus your secrets
+  `sqlite3 state.sqlite ".backup backup-$(date +%F).db"` — plus your secrets
   store key. Everything else is git history you already have.
 - **Rolling back** is swapping the binary back: keep the previous release
   archive around and restore the database snapshot if schemas changed.
@@ -236,6 +244,5 @@ Apache-2.0 — see [LICENSE](LICENSE). Copyright Sovereignty Labs.
 Questions, ideas, and show-and-tell live in
 [GitHub Discussions](https://github.com/sovereignty-labs/hirdforge-workbench/discussions).
 If Workbench saves you time — or you need hosting, tuning, or integration
-help — consider
-[GitHub Sponsors](https://github.com/sponsors/sovereignty-labs) or reach out
-about consulting through the repository page.
+help — reach out about consulting through the repository page or at
+<https://sovereignty-labs.com>.
