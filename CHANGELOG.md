@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0-alpha] - Unreleased
+## [0.1.0-alpha] - 2026-12-18
 
 Initial public alpha of Workbench: a self-hosted control room for coding
 agents. One Go binary serves a web console where every conversation is a
@@ -23,7 +23,7 @@ approval for anything that reaches outside the worktree.
 - **Native Go local-GPU harness** against any OpenAI-compatible endpoint
   (Ollama, llama.cpp, vLLM, LM Studio, or your own gateway), plus external
   agent CLIs over the Agent Client Protocol: **Claude Code, OpenCode, Codex
-  CLI, Gemini CLI, and Antigravity**.
+  CLI, and Antigravity CLI (ACP)**.
 - **Universal Git Forges.** Pull-request tooling for **GitHub, Gitea,
   Forgejo, and GitLab** with per-host tokens that are only ever sent to the
   host you name.
